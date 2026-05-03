@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Artificer's Workbench</title>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#171b26;--bg3:#1e2336;--bg4:#252a3d;
+  --bd:#2e3550;--bd2:#3d4566;
+  --gold:#c9a84c;--gold2:#e8c96e;
+  --blue:#4a9eff;--blue2:#7bb8ff;
+  --grn:#4caf7d;--red:#e05252;--pur:#9b7fea;--ora:#e8904a;
+  --tx:#e8eaf0;--tx2:#9aa0b8;--tx3:#6b7290;
+  --r:8px;--r2:12px;
+  font-family:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px}
+h2{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:12px}
+h3{font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.8px}
+.hdr{background:#12161f;border-bottom:1px solid var(--bd);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fi{width:30px;height:30px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.at{font-size:20px;font-weight:600;color:var(--gold2)}
+.as{font-size:11px;color:var(--tx3)}
+.sr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.chip{background:var(--bg3);border:1px solid var(--bd);border-radius:20px;padding:4px 11px;font-size:12px;color:var(--tx2);cursor:default}
+.chip b{color:var(--gold2);font-weight:600}
+.chip b.w{color:var(--ora)}
+.main{display:grid;grid-template-columns:280px 4px 1fr;height:calc(100vh - 62px)}
+.sb{background:var(--bg2);border-right:1px solid var(--bd);overflow-y:auto;padding:14px}
+.dv{background:var(--bd);cursor:col-resize;transition:background .15s}
+.dv:hover,.dv.drag{background:var(--gold)}
+.ct{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.blk{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r2);padding:13px;margin-bottom:13px}
+.lvr{display:flex;align-items:center;gap:8px;margin-top:8px}
+.lvl{font-size:11px;color:var(--tx3)}
+input[type=range]{flex:1;accent-color:var(--gold);cursor:pointer}
+.lvn{font-size:22px;font-weight:700;color:var(--gold2);min-width:28px;text-align:center}
+.lbs{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.bdg{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500;cursor:default}
+.g{background:#2a2010;color:var(--gold2);border:1px solid #5a4a20}
+.p{background:#2a1e4a;color:#c4a8ff;border:1px solid #4a3a7a}
+.b{background:#1a3a5c;color:var(--blue2);border:1px solid #2a5888}
+.gn{background:#1a3328;color:#6dd9a0;border:1px solid #2a5a42}
+.o{background:#2a1e10;color:#f0a870;border:1px solid #5a3820}
+.ls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lsi{display:flex;flex-direction:column;align-items:center;background:var(--bg4);border:1px solid var(--bd);border-radius:var(--r);padding:5px 8px;min-width:52px;cursor:default}
+.lsl{font-size:10px;color:var(--tx3);margin-bottom:2px}
+.lsv{font-size:14px;font-weight:700;color:var(--gold2)}
+.lsi input{width:36px;background:transparent;border:none;color:var(--gold2);font-size:14px;font-weight:700;text-align:center;outline:none}
+.tt-tog{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;color:var(--tx3);cursor:pointer;user-select:none;padding:4px 0;border-top:1px solid var(--bd)}
+.tt-tog:hover{color:var(--tx2)}
+.tt-body{display:none;margin-top:8px;font-size:11px;color:var(--tx3);line-height:1.8}
+.tt-body.open{display:block}
+.tt-body b{color:var(--tx2);font-weight:500}
+.tt-body p{margin-bottom:5px}
+.tt-sec{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin:8px 0 4px;border-top:1px solid var(--bd);padding-top:6px}
+.pm{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff}
+.pi{flex:1;background:var(--bg4);border:1px solid var(--bd);border-radius:var(--r);padding:4px 8px;color:var(--tx);font-size:12px;outline:none}
+.pi:focus{border-color:var(--gold)}
+.bxs{background:transparent;border:1px solid var(--bd);color:var(--tx3);border-radius:var(--r);padding:3px 7px;font-size:11px;cursor:pointer}
+.bxs:hover{border-color:var(--gold);color:var(--gold)}
+.badd{background:transparent;border:1px dashed var(--bd2);color:var(--tx3);border-radius:var(--r);padding:5px;width:100%;font-size:12px;cursor:pointer;margin-top:2px}
+.badd:hover{border-color:var(--gold);color:var(--gold)}
+.pli{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.pli:last-child{border-bottom:none}
+.pli:hover .pln{color:var(--gold2)}
+.pls{width:16px;height:16px;border-radius:3px;border:1px solid var(--bd2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.pls.f{background:var(--gold);border-color:var(--gold);color:#1a1600}
+.pln{font-size:12px;color:var(--tx3);flex:1}
+.pln.a{color:var(--tx)}
+.pat{font-size:10px;padding:1px 5px;border-radius:10px;background:#2a2010;color:var(--gold2);border:1px solid #5a4a20}
+.ptr{font-size:10px;color:var(--tx3)}
+.pfg{background:transparent;border:none;color:var(--tx3);font-size:12px;cursor:pointer;padding:0 2px;opacity:0;transition:.15s}
+.pli:hover .pfg{opacity:1}
+.pfg:hover{color:var(--red)}
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ic{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:13px}
+.ic.ch{border-left:3px solid var(--pur)}
+.ic.at{border-left:3px solid var(--gold)}
+.ict{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.icn{font-size:13px;font-weight:600;color:var(--gold2);cursor:pointer;flex:1}
+.icn:hover{color:#fff}
+.ibs{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.irm{background:transparent;border:none;color:var(--tx3);cursor:pointer;font-size:16px;padding:0 2px;line-height:1}
+.irm:hover{color:var(--red)}
+.ir{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.ir label{font-size:11px;color:var(--tx3);white-space:nowrap}
+.ir select{flex:1;background:var(--bg4);border:1px solid var(--bd);border-radius:6px;padding:3px 6px;color:var(--tx);font-size:12px;outline:none}
+.ir select:focus{border-color:var(--gold)}
+.pw{display:flex;gap:3px;flex-wrap:wrap;flex:1}
+.pp{width:15px;height:15px;border-radius:3px;background:var(--bd2);cursor:pointer}
+.pp.on{background:var(--pur)}
+.ar{display:flex;align-items:center;gap:5px}
+.ar label{font-size:11px;color:var(--tx3);cursor:pointer;display:flex;align-items:center;gap:4px}
+.ar input[type=checkbox]{accent-color:var(--gold);width:12px;height:12px;cursor:pointer}
+.tkr{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.tb{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid;cursor:pointer;background:transparent;font-weight:500}
+.tb.tc{color:#b29fff;border-color:#4a3a7a}.tb.tc:hover{background:#2a1e4a}
+.tb.td{color:#f0a870;border-color:#5a3820}.tb.td:hover{background:#2a1e10}
+.tb.tt{color:var(--blue2);border-color:#2a5888}.tb.tt:hover{background:#1a3a5c}
+.tb:disabled{opacity:.35;cursor:not-allowed}
+.ac{background:var(--bg2);border:2px dashed var(--bd);border-radius:var(--r2);padding:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:80px;color:var(--tx3);font-size:13px}
+.ac:hover{border-color:var(--gold);color:var(--gold)}
+.brs{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:16px}
+.bf{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.fb{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--tx2);cursor:pointer}
+.fb.act{background:var(--gold);color:#1a1600;border-color:var(--gold);font-weight:600}
+.sx{flex:1;min-width:150px;background:var(--bg4);border:1px solid var(--bd);border-radius:var(--r);padding:5px 10px;color:var(--tx);font-size:12px;outline:none}
+.sx:focus{border-color:var(--gold)}
+.bt{width:100%;border-collapse:collapse}
+.bt th{text-align:left;font-size:11px;color:var(--tx3);font-weight:500;padding:5px 7px;border-bottom:1px solid var(--bd);text-transform:uppercase;letter-spacing:.5px}
+.bt td{padding:7px;border-bottom:1px solid var(--bd);vertical-align:top}
+.bt tr:last-child td{border-bottom:none}
+.bt tr:hover td{background:var(--bg3)}
+.bn{font-size:13px;font-weight:500;color:var(--tx);cursor:pointer}
+.bn:hover{color:var(--gold2)}
+.bsub{font-size:11px;color:var(--tx3);margin-top:2px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.rt{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500}
+.rc{background:#1e2a1e;color:#6dcc6d;border:1px solid #2a4a2a}
+.ru{background:#1e2336;color:var(--blue2);border:1px solid #2a3a60}
+.rr{background:#2a1e4a;color:#c4a8ff;border:1px solid #4a3a7a}
+.rvr{background:#3a1a1a;color:#f0a870;border:1px solid #6a3020}
+.rv{background:#2a2010;color:var(--gold2);border:1px solid #5a4a20}
+.kt{font-size:10px;padding:2px 6px;border-radius:10px;background:#1a3a5c;color:var(--blue2);border:1px solid #2a5888}
+.act-t{font-size:10px;padding:2px 6px;border-radius:10px;background:#1a3328;color:#6dd9a0;border:1px solid #2a5a42}
+.att-t{font-size:10px;padding:2px 6px;border-radius:10px;background:#2a2010;color:var(--gold2);border:1px solid #5a4a20}
+.ba{display:flex;gap:5px;flex-wrap:wrap}
+.bl{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--gold);color:var(--gold);background:transparent;cursor:pointer}
+.bl:hover:not(:disabled){background:var(--gold);color:#1a1600}
+.bl:disabled{opacity:.35;cursor:not-allowed}
+.bc{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--grn);color:var(--grn);background:transparent;cursor:pointer}
+.bc:hover:not(:disabled){background:#1a3328}
+.bc:disabled{opacity:.35;cursor:not-allowed}
+.th{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:1px;padding:5px 7px 3px;background:var(--bg3)}
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.mb.h{display:none}
+.mx{background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r2);padding:20px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;position:relative}
+.mt{font-size:15px;font-weight:600;color:var(--gold2);margin-bottom:4px}
+.mm{font-size:12px;color:var(--tx3);margin-bottom:12px}
+.mbd{font-size:13px;color:var(--tx);line-height:1.7}
+.mbd p{margin-bottom:7px}
+.mc{position:absolute;top:12px;right:13px;background:transparent;border:none;color:var(--tx3);font-size:20px;cursor:pointer;line-height:1}
+.mc:hover{color:var(--red)}
+.dt{width:100%;border-collapse:collapse;font-size:12px;margin-top:7px}
+.dt th{color:var(--tx3);padding:3px 7px;border-bottom:1px solid var(--bd);text-align:left;font-weight:500}
+.dt td{padding:3px 7px;border-bottom:1px solid var(--bd)}
+.btog{font-size:12px;font-weight:500;color:var(--tx2);margin-top:8px;cursor:pointer;padding:5px 8px;background:var(--bg3);border-radius:var(--r);user-select:none;display:flex;align-items:center;gap:6px}
+.btog:hover{color:var(--gold)}
+.bcon{display:none;padding:6px 8px;font-size:11px;color:var(--tx3);line-height:1.9}
+.bcon.open{display:block}
+.fr{margin-bottom:11px}
+.fl{font-size:12px;color:var(--tx2);margin-bottom:4px;display:block}
+.fs,.fi2{width:100%;background:var(--bg4);border:1px solid var(--bd);border-radius:var(--r);padding:7px 9px;color:var(--tx);font-size:13px;outline:none}
+.fs:focus,.fi2:focus{border-color:var(--gold)}
+.mbs{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.bp{background:var(--gold);color:#1a1600;border:none;border-radius:var(--r);padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.bp:hover{background:var(--gold2)}
+.bcc{background:transparent;border:1px solid var(--bd);color:var(--tx2);border-radius:var(--r);padding:8px 16px;font-size:13px;cursor:pointer}
+.bcc:hover{border-color:var(--tx2)}
+.rb{background:transparent;border:1px solid var(--blue);color:var(--blue2);border-radius:var(--r);padding:5px 12px;font-size:12px;cursor:pointer;font-weight:500}
+.rb:hover{background:#1a3a5c}
+.rb.primed{background:#1a2a3a;border-color:var(--ora);color:var(--ora);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.srb{background:transparent;border:1px solid var(--bd2);color:var(--tx3);border-radius:var(--r);padding:5px 12px;font-size:12px;cursor:pointer;font-weight:500}
+.srb:hover{border-color:var(--grn);color:var(--grn)}
+.hdrx{background:transparent;border:1px solid var(--bd);color:var(--tx3);border-radius:var(--r);padding:5px 10px;font-size:11px;cursor:pointer}
+.hdrx:hover{border-color:var(--blue2);color:var(--blue2)}
+.sc-sel{background:var(--bg4);border:1px solid var(--bd);border-radius:var(--r);padding:5px 8px;color:var(--tx);font-size:12px;outline:none;width:100%;margin-top:6px}
+.sc-sel:focus{border-color:var(--gold)}
+.sc-feat{font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.8}
+.sc-feat b{color:var(--tx2)}
+.sc-feat p{margin-bottom:4px}
+.edit-ico{background:transparent;border:none;color:var(--tx3);cursor:pointer;font-size:11px;padding:0 3px;opacity:0;transition:.15s}
+.ict:hover .edit-ico{opacity:1}
+.edit-ico:hover{color:var(--blue2)}
+.trk{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r2);padding:13px;margin-bottom:13px}
+.tr{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.tr:last-child{margin-bottom:0}
+.trl{font-size:12px;color:var(--tx2);flex:1;min-width:0;cursor:default}
+.trl small{display:block;font-size:10px;color:var(--tx3);margin-top:1px}
+.tpw{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.tp{width:18px;height:18px;border-radius:4px;background:var(--bd2);cursor:pointer;flex-shrink:0}
+.tp:hover{opacity:.8}
+.tg{background:var(--grn)}
+.tb2{background:var(--blue)}
+.tp2{background:var(--pur)}
+.srst{font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--bd2);color:var(--tx3);background:transparent;cursor:pointer}
+.srst:hover{border-color:var(--gold);color:var(--gold)}
+#tt{position:fixed;z-index:9999;background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r);padding:11px 14px;max-width:340px;min-width:200px;font-size:12px;color:var(--tx);line-height:1.65;box-shadow:0 6px 24px rgba(0,0,0,.6);pointer-events:auto;display:none;max-height:70vh;overflow-y:auto}
+#tt b{color:var(--gold2);font-weight:600}
+#tt p{margin-bottom:5px}
+#tt ul{padding-left:16px;margin-top:4px}
+#tt ul li{margin-bottom:3px}
+#tt a{color:var(--blue2);text-decoration:none}
+#tt a:hover{text-decoration:underline}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--bd2);border-radius:var(--r);padding:9px 18px;font-size:13px;color:var(--tx);box-shadow:0 4px 16px rgba(0,0,0,.5);opacity:0;transition:opacity .3s;pointer-events:none;z-index:500;white-space:nowrap}
+#toast.show{opacity:1}
+.emp{color:var(--tx3);font-size:13px;padding:16px;text-align:center}
+.cig{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.cc{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:8px 10px;position:relative;cursor:default}
+.ccn{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ccn:hover{color:var(--gold2)}
+.ccb{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ccrm{position:absolute;top:5px;right:6px;background:transparent;border:none;color:var(--tx3);font-size:13px;cursor:pointer;line-height:1}
+.ccrm:hover{color:var(--red)}
+.cadd{background:var(--bg2);border:1px dashed var(--bd);border-radius:var(--r);padding:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx3);font-size:12px}
+.cadd:hover{border-color:var(--gold);color:var(--gold)}
+.hpsep{width:1px;background:var(--bd);align-self:stretch}
+.spi{font-size:11px;color:var(--tx3);line-height:2;margin-top:6px}
+.spi b{color:var(--tx2);font-weight:500}
+.sptbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.sptbl td{padding:2px 5px;border-bottom:1px solid var(--bd);color:var(--tx3);text-align:center}
+.sptbl td:first-child{text-align:left;color:var(--tx2)}
+.sptbl td.hi{color:var(--gold2);font-weight:600}
+.cc{background:#13171f;border:1px dashed var(--bd);border-radius:var(--r);padding:8px 10px;position:relative;cursor:default}
+.ccn{font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ccn:hover{color:var(--gold2)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+.dmenu-item{padding:9px 14px;font-size:12px;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.dmenu-item:hover{background:var(--bg3);color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="fi">&#9881;</div>
+  <div><div class="at">Artificer's Workbench</div><div class="as">Magic Item Plan Tracker</div></div>
+  <div class="sr" id="statsRow"></div>
+  <div style="position:relative;display:inline-block" id="restMenuWrap">
+    <button class="rb" onclick="toggleMenu('restMenu')" id="restMenuBtn">&#9789; Rest ▾</button>
+    <div id="restMenu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r);min-width:150px;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.5)">
+      <div class="dmenu-item" id="longRestBtn" onclick="doLR();closeMenus()" onmouseenter="ST(this,'lrt')" onmouseleave="SH()">&#9789; Long Rest</div>
+      <div class="dmenu-item" id="shortRestBtn" style="display:none" onclick="doSR();closeMenus()" onmouseenter="ST(this,'srt')" onmouseleave="SH()">&#9728; Short Rest</div>
+    </div>
+  </div>
+  <div style="position:relative;display:inline-block" id="settingsMenuWrap">
+    <button class="hdrx" onclick="toggleMenu('settingsMenu')">&#9881; Settings ▾</button>
+    <div id="settingsMenu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r);min-width:160px;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.5)">
+      <div class="dmenu-item" onclick="exportS();closeMenus()">&#8595; Export Save</div>
+      <label class="dmenu-item" style="cursor:pointer">&#8593; Import Save<input type="file" accept=".json" style="display:none" onchange="importS(this);closeMenus()"></label>
+    </div>
+  </div>
+</div>
+<div id="tt" onmouseleave="HT()"></div>
+<div id="toast"></div>
+<div class="main" id="mg">
+  <div class="sb" id="sidebar">
+    <div class="blk">
+      <input class="pi" id="charName" value="My Artificer" placeholder="Character name..." onchange="setCharName(this.value)" style="width:100%;margin-bottom:8px;font-size:16px;font-weight:700;color:var(--gold2);background:transparent;border:none;border-bottom:1px solid var(--bd2);border-radius:0;padding:3px 0">
+      <select id="scSel" onchange="setSC(this.value)" style="width:100%;background:transparent;border:none;color:var(--tx2);font-size:12px;font-weight:500;outline:none;cursor:pointer;padding:2px 0;margin-bottom:8px;appearance:none;-webkit-appearance:none">
+        <option value="" style="background:var(--bg3);color:var(--tx2)">— Subclass —</option>
+        <option value="alchemist" style="background:var(--bg3);color:var(--tx2)">Alchemist Artificer</option>
+        <option value="armorer" style="background:var(--bg3);color:var(--tx2)">Armorer Artificer</option>
+        <option value="artillerist" style="background:var(--bg3);color:var(--tx2)">Artillerist Artificer</option>
+        <option value="battlesmith" style="background:var(--bg3);color:var(--tx2)">Battle Smith Artificer</option>
+        <option value="cartographer" style="background:var(--bg3);color:var(--tx2)">Cartographer Artificer</option>
+        <option value="reanimator" style="background:var(--bg3);color:var(--tx2)">Reanimator Artificer (UA)</option>
+      </select>
+      <div class="ls" style="justify-content:center">
+        <div class="lsi" id="lvStat"><div class="lsl">Level</div><input type="number" id="lvN" min="1" max="20" value="6" onchange="setLv(+this.value||1)"></div>
+        <div class="lsi" id="iStat"><div class="lsl">Int Mod</div><input type="number" id="iMod" min="-5" max="10" value="3" onchange="setIM(+this.value||0)"></div>
+        <div class="lsi" id="cStat"><div class="lsl">Con Mod</div><input type="number" id="cMod" min="-5" max="10" value="2" onchange="setCM(+this.value||0)"></div>
+
+      </div>
+
+      <div class="tt-tog" onclick="this.nextElementSibling.classList.toggle('open')">&#9654; Party Members</div>
+      <div class="tt-body" id="partySection">
+        <div style="margin-top:8px" id="partyList"></div>
+        <button class="badd" onclick="addPM()">+ Add party member</button>
+      </div>
+      <div class="tt-tog" onclick="this.nextElementSibling.classList.toggle('open')">&#9654; Core Traits &amp; Starting Info</div>
+      <div class="tt-body" id="traitsBody"></div>
+      <div class="tt-tog" onclick="this.nextElementSibling.classList.toggle('open')">&#9654; Spell Slots &amp; Prepared Spells</div>
+      <div class="tt-body" id="spellBody"></div>
+      <div class="tt-tog" onclick="this.nextElementSibling.classList.toggle('open')">&#9654; Class Features</div>
+      <div class="tt-body"><div id="lvBadgesInner" style="margin-bottom:8px"></div><div style="font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin:6px 0 4px;border-top:1px solid var(--bd);padding-top:6px">Subclass Features</div><div id="scFeat"></div></div>
+    </div>
+
+    <div class="blk">
+      <h3 style="margin-bottom:8px">Known Plans <span id="plansCount" style="color:var(--gold2)"></span></h3>
+      <div id="knownList"></div>
+    </div>
+    <div class="trk" id="trackerBlock"></div>
+    <div class="trk" id="scTracker"></div>
+  </div>
+  <div class="dv" id="dv"></div>
+  <div class="ct">
+    <div>
+      <div class="shdr"><h2>Active Items <span id="activeCount" style="font-weight:400;font-size:12px;color:var(--tx3)"></span></h2></div>
+      <div class="ig" id="activeGrid"></div>
+    </div>
+    <div>
+      <div class="shdr"><h2 style="font-size:14px">Tinker's Magic Items <span id="tmCount" style="font-weight:400;font-size:12px;color:var(--tx3)"></span></h2></div>
+      <div class="cig" id="tmGrid"></div>
+      <div id="elixirSection" style="display:none">
+        <div class="shdr" style="margin-top:10px"><h2 style="font-size:14px">Experimental Elixirs</h2></div>
+        <div class="cig" id="elixirGrid"></div>
+      </div>
+    </div>
+    <div class="brs">
+      <h2 style="margin-bottom:12px">Plan Browser</h2>
+      <div class="bf">
+        <input class="sx" id="srchBox" placeholder="Search plans..." oninput="rBr()">
+        <button class="fb act" id="f-all" onclick="setF('all')">All</button>
+        <button class="fb" id="f-known" onclick="setF('known')">Known</button>
+        <button class="fb" id="f-avail" onclick="setF('avail')">Available</button>
+        <button class="fb" id="f-locked" onclick="setF('locked')">Locked</button>
+        <button class="fb" id="f-att" onclick="setF('att')">Attunement</button>
+      </div>
+      <table class="bt"><thead><tr><th>Item</th><th>Rarity</th><th></th></tr></thead><tbody id="brBody"></tbody></table>
+    </div>
+  </div>
+</div>
+<div class="mb h" id="descModal" onclick="if(event.target===this)cDesc()">
+  <div class="mx">
+    <button class="mc" onclick="cDesc()">&#10005;</button>
+    <div class="mt" id="descTitle"></div>
+    <div class="mm" id="descMeta"></div>
+    <div class="mbd" id="descBody"></div>
+  </div>
+</div>
+<div class="mb h" id="addModal" onclick="if(event.target===this)cAdd()">
+  <div class="mx">
+    <h2 style="margin-bottom:14px">Create Item from Plan</h2>
+    <div class="fr"><label class="fl">Plan</label><select class="fs" id="addPlan" onchange="onAPC()"></select></div>
+    <div class="fr" id="addNR" style="display:none">
+      <label class="fl" id="addNL">Base item</label>
+      <select class="fs" id="addNS" style="display:none"></select>
+      <input class="fi2" id="addNI" placeholder="Custom name" style="display:none">
+    </div>
+    <div class="fr" id="addDescR" style="display:none">
+      <label class="fl">Description (optional — shown on hover)</label>
+      <textarea class="fi2" id="addDesc" rows="3" placeholder="Enter item description..." style="resize:vertical"></textarea>
+    </div>
+    <div class="fr"><label class="fl">Held / worn by</label><select class="fs" id="addHolder"></select></div>
+    <div class="fr" id="addAR" style="display:none">
+      <label class="fl" style="display:flex;align-items:center;gap:7px;cursor:pointer">
+        <input type="checkbox" id="addAtt" style="accent-color:var(--gold)"> Attune immediately on creation
+      </label>
+    </div>
+    <div class="mbs"><button class="bcc" onclick="cAdd()">Cancel</button><button class="bp" onclick="confCreate()">Create Item</button></div>
+  </div>
+</div>
+<div class="mb h" id="swapModal" onclick="if(event.target===this)cSwap()">
+  <div class="mx">
+    <h2 style="margin-bottom:6px">Replace a Plan</h2>
+    <p style="font-size:12px;color:var(--tx3);margin-bottom:14px">Plans full. Choose a plan to replace with <b id="swapName" style="color:var(--gold2)"></b>.</p>
+    <div class="fr"><label class="fl">Replace which plan?</label><select class="fs" id="swapSel"></select></div>
+    <div class="mbs"><button class="bcc" onclick="cSwap()">Cancel</button><button class="bp" onclick="confSwap()">Replace</button></div>
+  </div>
+</div>
+<div class="mb h" id="tmModal" onclick="if(event.target===this)cTM()">
+  <div class="mx">
+    <h2 style="margin-bottom:14px">Transmute Item</h2>
+    <p style="font-size:12px;color:var(--tx3);margin-bottom:14px">Transform into a different item based on another plan you know.</p>
+    <div class="fr"><label class="fl">Transmute into</label><select class="fs" id="tmSel"></select></div>
+    <div class="mbs"><button class="bcc" onclick="cTM()">Cancel</button><button class="bp" onclick="confTM()">Transmute</button></div>
+  </div>
+</div>
+<div class="mb h" id="editModal" onclick="if(event.target===this)cEdit()">
+  <div class="mx">
+    <h2 style="margin-bottom:14px">Edit Item</h2>
+    <div class="fr"><label class="fl">Display name / note</label><input class="fi2" id="editNote" placeholder="e.g. Longsword, or custom name"></div>
+    <div class="fr" id="editDescR" style="display:none"><label class="fl">Description (shown on hover)</label><textarea class="fi2" id="editDesc" rows="3" style="resize:vertical"></textarea></div>
+    <div class="mbs"><button class="bcc" onclick="cEdit()">Cancel</button><button class="bp" onclick="confEdit()">Save</button></div>
+  </div>
+</div>
+<div class="mb h" id="tmItemModal" onclick="if(event.target===this)cTMI()">
+  <div class="mx">
+    <h2 style="margin-bottom:14px">Create Tinker's Magic Item</h2>
+    <div class="fr"><label class="fl">Item</label><select class="fs" id="tmiSel" onchange="onTMISel()"></select><div id="tmiDesc" style="margin-top:6px;font-size:11px;color:var(--tx3);line-height:1.6;background:var(--bg3);border-radius:var(--r);padding:7px 9px;display:none"></div></div>
+    <div class="mbs"><button class="bcc" onclick="cTMI()">Cancel</button><button class="bp" onclick="confTMI()">Create</button></div>
+  </div>
+</div>
+<script>
+var WS = 'Battleaxe, Club, Dagger, Dart, Double-Bladed Scimitar, Flail, Glaive, Greataxe, Greatclub, Greatsword, Halberd, Hand Crossbow, Handaxe, Heavy Crossbow, Hooked Shortspear, Hoopak, Javelin, Lance, Light Crossbow, Light Hammer, Light Repeating Crossbow, Longbow, Longsword, Mace, Maul, Morningstar, Pike, Quarterstaff, Rapier, Scimitar, Shortbow, Shortsword, Sickle, Sling, Spear, Trident, War Pick, Warhammer, Whip, Yklwa';
+var WG = ', Antimatter Rifle, Automatic Rifle, Hunting Rifle, Laser Pistol, Laser Rifle, Musket, Pistol, Revolver, Semiautomatic Pistol, Shotgun';
+var WSG = WS + WG;
+var WF = 'Battleaxe, Club, Dagger, Flail, Glaive, Greataxe, Greatclub, Greatsword, Halberd, Handaxe, Javelin, Lance, Light Hammer, Longsword, Mace, Maul, Morningstar, Pike, Quarterstaff, Rapier, Scimitar, Shortsword, Sickle, Spear, Trident, War Pick, Warhammer, Whip';
+var WR = 'Dagger, Dart, Handaxe, Javelin, Light Hammer, Spear, Trident';
+var WRP = 'Blowgun, Hand Crossbow, Heavy Crossbow, Light Crossbow, Longbow, Musket, Pistol, Shortbow, Sling';
+var WA = 'Breastplate, Chain Mail, Chain Shirt, Half Plate Armor, Hide Armor, Leather Armor, Padded Armor, Plate Armor, Ring Mail, Scale Mail, Splint Armor, Studded Leather Armor';
+var WE = 'Chain Mail, Chain Shirt';
+var WDAZ = WSG + ', Blowgun, Staff, Wooden Staff';
+var WWARN = WSG + ', Blowgun, Staff, Wooden Staff';
+
+// ── LEVEL TABLE ───────────────────────────────────────────────────────────────
+var LT = [
+  {lv:1,plans:0,items:0},{lv:2,plans:4,items:2},{lv:3,plans:4,items:2},
+  {lv:4,plans:4,items:2},{lv:5,plans:4,items:2},{lv:6,plans:5,items:3},
+  {lv:7,plans:5,items:3},{lv:8,plans:5,items:3},{lv:9,plans:5,items:3},
+  {lv:10,plans:6,items:4},{lv:11,plans:6,items:4},{lv:12,plans:6,items:4},
+  {lv:13,plans:6,items:4},{lv:14,plans:7,items:5},{lv:15,plans:7,items:5},
+  {lv:16,plans:7,items:5},{lv:17,plans:7,items:5},{lv:18,plans:8,items:6},
+  {lv:19,plans:8,items:6},{lv:20,plans:8,items:6}
+];
+
+// ── ITEM DEFINITIONS ─────────────────────────────────────────────────────────
+// Fields: id, name, tier, rarity, att, charges (max), isContainer, source, desc (HTML), baseItems (string|null), multi
+var ITEMS = [
+  {id:'alchemy_jug',name:'Alchemy Jug',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p227",baseItems:null,multi:false,
+   desc:'<p>This ceramic jug appears to be able to hold a gallon of liquid and weighs 12 pounds whether full or empty. The jug sloshes when it is shaken, even if the jug is empty.</p><p>You can take a Magic action and name one liquid from the Alchemy Jug Liquids table to cause the jug to produce the chosen liquid. Afterward, you can uncork the jug as a Utilize action and pour that liquid out, up to 2 gallons per minute. The maximum amount of liquid the jug can produce depends on the liquid you named. Once the jug starts producing a liquid, it cannot produce a different one, or more of one that has reached its maximum, until the next dawn.</p><table class="dtable"><thead><tr><th>Liquid</th><th>Max. Amount</th></tr></thead><tbody><tr><td>Acid</td><td>8 oz</td></tr><tr><td>Basic Poison</td><td>4 oz</td></tr><tr><td>Beer</td><td>4 gallons</td></tr><tr><td>Honey</td><td>1 gallon</td></tr><tr><td>Mayonnaise</td><td>2 gallons</td></tr><tr><td>Oil</td><td>1 quart</td></tr><tr><td>Vinegar</td><td>2 gallons</td></tr><tr><td>Water, fresh</td><td>8 gallons</td></tr><tr><td>Water, salt</td><td>12 gallons</td></tr><tr><td>Wine</td><td>1 gallon</td></tr></tbody></table>'},
+
+  {id:'bag_holding',name:'Bag of Holding',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:true,source:"DMG'24 p234",baseItems:null,multi:false,
+   desc:'<p>This bag has an interior space considerably larger than its outside dimensions - roughly 2 feet square and 4 feet deep on the inside. The bag can hold up to 500 pounds, not exceeding a volume of 64 cubic feet. The bag weighs 5 pounds, regardless of its contents. Retrieving an item from the bag requires a Utilize action.</p><p>If the bag is overloaded, pierced, or torn, it is destroyed, and its contents are scattered in the Astral Plane. If the bag is turned inside out, its contents spill forth unharmed, but the bag must be put right before it can be used again. The bag holds enough air for 10 minutes of breathing, divided by the number of breathing creatures inside.</p><p>Placing a Bag of Holding inside an extradimensional space created by a Heward\'s Handy Haversack, Portable Hole, or similar item instantly destroys both items and opens a gate to the Astral Plane. The gate originates where the one item was placed inside the other. Any creature within a 10-foot-radius Sphere centered on the gate is sucked through it to a random location on the Astral Plane. The gate then closes. The gate is one-way and cannot be reopened.</p>'},
+
+  {id:'cap_water',name:'Cap of Water Breathing',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p242",baseItems:null,multi:false,
+   desc:'<p>While wearing this cap underwater, you can take a Magic action to create a bubble of air around your head. This bubble allows you to breathe normally underwater. This bubble stays with you until the cap is removed or you are no longer underwater.</p>'},
+
+  {id:'common_item',name:'Common Magic Item (not Potion/Scroll/Cursed)',tier:2,rarity:'varies',att:null,charges:0,isContainer:false,source:'Rule',baseItems:null,multi:true,
+   desc:'<p>You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan.</p><p>Choose any Common magic item that is not a Potion, a Scroll, or cursed. See the Dungeon Master\'s Guide for available items.</p>'},
+
+  {id:'goggles_night',name:'Goggles of Night',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p265",baseItems:null,multi:false,
+   desc:'<p>While wearing these dark lenses, you have Darkvision out to 60 feet. If you already have Darkvision, wearing the goggles increases its range by 60 feet.</p>'},
+
+  {id:'manifold_tool',name:'Manifold Tool',tier:2,rarity:'common',att:true,charges:0,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>This tool takes the form of a wrench, a screwdriver, or another basic tool. As a Magic action, you can touch the item and transform it into a type of Artisan\'s Tools of your choice. Whatever form the tool takes, you have proficiency with it when you use it.</p>'},
+
+  {id:'repeating_shot',name:'Repeating Shot',tier:2,rarity:'uncommon',att:true,charges:0,isContainer:false,source:'EFA p112',baseItems:WRP,multi:false,
+   desc:'<p>This magic weapon grants a +1 bonus to attack and damage rolls made with it when it\'s used to make a ranged attack, and it ignores the Loading property if it has that property. If the weapon lacks ammunition, it produces its own, automatically creating one piece of magic ammunition when the wielder makes a ranged attack roll with it. The ammunition created by the weapon vanishes the instant after it hits or misses a target.</p>'},
+
+  {id:'returning_weapon',name:'Returning Weapon',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:'EFA p112',baseItems:WR,multi:false,
+   desc:'<p>This magic weapon grants a +1 bonus to attack and damage rolls made with it, and it returns to your hand immediately after you use it to make a ranged attack roll.</p>'},
+
+  {id:'rope_climbing',name:'Rope of Climbing',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p301",baseItems:null,multi:false,
+   desc:'<p>This 60-foot length of rope can hold up to 3,000 pounds. While holding one end of the rope, you can take a Magic action to command the other end to animate and move toward a destination you choose, up to the rope\'s length away from you. That end moves 10 feet on your turn when you first command it and 10 feet at the start of each of your subsequent turns until reaching its destination or until you tell it to stop. You can also tell the rope to fasten itself securely to an object or to unfasten itself, to knot or unknot itself, or to coil itself for carrying.</p><p>If you tell the rope to knot, large knots appear at 1-foot intervals along the rope. While knotted, the rope shortens to a 50-foot length and grants Advantage on ability checks made to climb using the rope.</p><p>The rope has AC 20, HP 20, and Immunity to Poison and Psychic damage. It regains 1 Hit Point every 5 minutes as long as it has at least 1 Hit Point. If the rope drops to 0 Hit Points, it is destroyed.</p>'},
+
+  {id:'sending_stones',name:'Sending Stones',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p303",baseItems:null,multi:false,
+   desc:'<p>Sending Stones come in pairs, with each stone carved to match the other so the pairing is easily recognized. While you touch one stone, you can cast Sending from it. The target is the bearer of the other stone. If no creature bears the other stone, you know that fact as soon as you use the stone, and you do not cast the spell.</p><p>Once Sending is cast using either stone, the stones cannot be used again until the next dawn. If one of the stones in a pair is destroyed, the other one becomes nonmagical.</p>'},
+
+  {id:'shield1',name:'Shield +1',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p303",baseItems:null,multi:false,
+   desc:'<p>While holding this Shield, you have a +1 bonus to Armor Class, in addition to the Shield\'s normal bonus to AC.</p>'},
+
+  {id:'wand_detection',name:'Wand of Magic Detection',tier:2,rarity:'uncommon',att:false,charges:3,isContainer:false,source:"DMG'24 p320",baseItems:null,multi:false,
+   desc:'<p>This wand has 3 charges. While holding it, you can expend 1 charge to cast Detect Magic from it. The wand regains 1d3 expended charges daily at dawn.</p>'},
+
+  {id:'wand_secrets',name:'Wand of Secrets',tier:2,rarity:'uncommon',att:false,charges:3,isContainer:false,source:"DMG'24 p320",baseItems:null,multi:false,
+   desc:'<p>This wand has 3 charges and regains 1d3 expended charges daily at dawn. While holding it, you can take a Magic action to expend 1 charge, and if a secret door or trap is within 60 feet of you, the wand pulses and points at the one nearest to you.</p>'},
+
+  {id:'wand_warmage1',name:'Wand of the War Mage +1',tier:2,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p322",baseItems:null,multi:false,
+   desc:'<p>While holding this wand, you gain a +1 bonus to spell attack rolls. In addition, you ignore Half Cover when making a spell attack roll.</p><p><em>Requires Attunement By a Spellcaster.</em></p>'},
+
+  {id:'weapon1',name:'Weapon +1',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p324",baseItems:WSG,multi:false,
+   desc:'<p>You have a +1 bonus to attack and damage rolls made with this magic weapon.</p>'},
+
+  {id:'wraps1',name:'Wraps of Unarmed Power +1',tier:2,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p325",baseItems:null,multi:false,
+   desc:'<p>While wearing these wraps, you have a +1 bonus to attack rolls and damage rolls made with your Unarmed Strikes. Those strikes deal your choice of Force damage or their normal damage type.</p>'},
+
+  // Tier 6
+  {id:'armor1',name:'Armor +1',tier:6,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p230",baseItems:WA,multi:false,
+   desc:'<p>You have a +1 bonus to AC while wearing this armor.</p>'},
+
+  {id:'boots_elven',name:'Boots of Elvenkind',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p239",baseItems:null,multi:false,
+   desc:'<p>While you wear these boots, your steps make no sound, regardless of the surface you are moving across. You also have Advantage on Dexterity (Stealth) checks.</p>'},
+
+  {id:'boots_winding',name:'Boots of the Winding Path',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>While wearing these boots, you can take a Bonus Action to teleport up to 15 feet to an unoccupied space you can see. You must have occupied that space at some point during the current turn.</p>'},
+
+  {id:'cloak_elven',name:'Cloak of Elvenkind',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p244",baseItems:null,multi:false,
+   desc:'<p>While you wear this cloak, Wisdom (Perception) checks made to perceive you have Disadvantage, and you have Advantage on Dexterity (Stealth) checks.</p>'},
+
+  {id:'cloak_manta',name:'Cloak of the Manta Ray',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p245",baseItems:null,multi:false,
+   desc:'<p>While wearing this cloak, you can breathe underwater, and you have a Swim Speed of 60 feet.</p>'},
+
+  {id:'dazzling_weapon',name:'Dazzling Weapon',tier:6,rarity:'rare',att:true,charges:4,isContainer:false,source:'EFA p112',baseItems:WDAZ,multi:false,
+   desc:'<p>This magic weapon grants a +1 bonus to attack and damage rolls made with it. While holding it, you can take a Bonus Action to cause it to shed Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. You can extinguish the light as a Bonus Action.</p><p>The weapon has 4 charges. You can take a Reaction immediately after being hit by an attack roll to expend 1 of the weapon\'s charges and force the attacker to make a DC 15 Constitution saving throw. On a failed save, the attacker has the Blinded condition until the end of its next turn. The weapon regains 1d4 expended charges daily at dawn.</p>'},
+
+  {id:'eyes_charming',name:'Eyes of Charming',tier:6,rarity:'uncommon',att:true,charges:3,isContainer:false,source:"DMG'24 p261",baseItems:null,multi:false,
+   desc:'<p>These crystal lenses fit over the eyes. They have 3 charges. While wearing them, you can expend 1 or more charges to cast Charm Person (save DC 13). For 1 charge, you cast the level 1 version of the spell. You increase the spell\'s level by one for each additional charge you expend. The lenses regain all expended charges daily at dawn.</p>'},
+
+  {id:'eyes_minute',name:'Eyes of Minute Seeing',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p261",baseItems:null,multi:false,
+   desc:'<p>These crystal lenses fit over the eyes. While wearing them, your vision improves significantly out to a range of 1 foot, granting you Darkvision within that range and Advantage on Intelligence (Investigation) checks made to examine something within that range.</p>'},
+
+  {id:'gloves_thievery',name:'Gloves of Thievery',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p265",baseItems:null,multi:false,
+   desc:'<p>These gloves are imperceptible while worn. While wearing them, you gain a +5 bonus to Dexterity (Sleight of Hand) checks.</p>'},
+
+  {id:'helm_awareness',name:'Helm of Awareness',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>While wearing this helmet, you have Advantage on Initiative rolls.</p>'},
+
+  {id:'lantern_revealing',name:'Lantern of Revealing',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p275",baseItems:null,multi:false,
+   desc:'<p>While lit, this hooded lantern burns for 6 hours on 1 pint of oil, shedding Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. Invisible creatures and objects are visible as long as they are in the lantern\'s Bright Light. You can take a Utilize action to lower the hood, reducing the lantern\'s light to Dim Light in a 5-foot radius.</p>'},
+
+  {id:'mind_sharpener',name:'Mind Sharpener',tier:6,rarity:'uncommon',att:true,charges:4,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>The item has 4 charges. When you fail a Constitution saving throw to maintain Concentration, you can take a Reaction and expend 1 of the item\'s charges to succeed instead. The item regains 1d4 expended charges daily at dawn.</p>'},
+
+  {id:'necklace_adaptation',name:'Necklace of Adaptation',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p280",baseItems:null,multi:false,
+   desc:'<p>While wearing this necklace, you can breathe normally in any environment, and you have Advantage on saving throws made to avoid or end the Poisoned condition.</p>'},
+
+  {id:'pipes_haunting',name:'Pipes of Haunting',tier:6,rarity:'uncommon',att:false,charges:3,isContainer:false,source:"DMG'24 p285",baseItems:null,multi:false,
+   desc:'<p>These pipes have 3 charges and regain 1d3 expended charges daily at dawn. You can take a Magic action to play them and expend 1 charge to create an eerie, spellbinding tune. Each creature of your choice within 30 feet of you must succeed on a DC 15 Wisdom saving throw or have the Frightened condition for 1 minute. A creature that fails the save repeats it at the end of each of its turns, ending the effect on itself on a success. A creature that succeeds on its save is immune to the effect of these pipes for 24 hours.</p>'},
+
+  {id:'repulsion_shield',name:'Repulsion Shield',tier:6,rarity:'uncommon',att:false,charges:4,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>You gain a +1 bonus to Armor Class while wielding this shield. The shield has 4 charges. While holding it, when a Large or smaller creature within 5 feet of you hits you with a melee attack roll, you can take a Reaction to expend 1 of the shield\'s charges and push the attacker up to 15 feet straight away. The shield regains 1d4 expended charges daily at dawn.</p>'},
+
+  {id:'ring_swimming',name:'Ring of Swimming',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p295",baseItems:null,multi:false,
+   desc:'<p>You have a Swim Speed of 40 feet while wearing this ring.</p>'},
+
+  {id:'ring_water_walk',name:'Ring of Water Walking',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p296",baseItems:null,multi:false,
+   desc:'<p>While wearing this ring, you cast Water Walk from it, targeting only yourself.</p>'},
+
+  {id:'sentinel_shield',name:'Sentinel Shield',tier:6,rarity:'uncommon',att:false,charges:0,isContainer:false,source:"DMG'24 p303",baseItems:null,multi:false,
+   desc:'<p>While holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks. The Shield is emblazoned with a symbol of an eye.</p>'},
+
+  {id:'spell_refuel_ring',name:'Spell-Refueling Ring',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:'EFA p112',baseItems:null,multi:false,
+   desc:'<p>While wearing this ring, you can recover one expended spell slot as a Bonus Action. The recovered slot can be of level 3 or lower. Once used, the ring cannot be used again until the next dawn.</p><p><em>Requires Attunement By a Spellcaster.</em></p>'},
+
+  {id:'wand_missiles',name:'Wand of Magic Missiles',tier:6,rarity:'uncommon',att:false,charges:7,isContainer:false,source:"DMG'24 p320",baseItems:null,multi:false,
+   desc:'<p>This wand has 7 charges. While holding it, you can expend no more than 3 charges to cast Magic Missile from it. For 1 charge, you cast the level 1 version of the spell. You can increase the spell\'s level by 1 for each additional charge you expend.</p><p><strong>Regaining Charges.</strong> The wand regains 1d6+1 expended charges daily at dawn. If you expend the wand\'s last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed.</p>'},
+
+  {id:'wand_web',name:'Wand of Web',tier:6,rarity:'uncommon',att:true,charges:7,isContainer:false,source:"DMG'24 p322",baseItems:null,multi:false,
+   desc:'<p>This wand has 7 charges. While holding it, you can expend 1 charge to cast Web (save DC 13) from it.</p><p><strong>Regaining Charges.</strong> The wand regains 1d6+1 expended charges daily at dawn. If you expend the wand\'s last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed.</p><p><em>Requires Attunement By a Spellcaster.</em></p>'},
+
+  {id:'weapon_warning',name:'Weapon of Warning',tier:6,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p324",baseItems:WWARN,multi:false,
+   desc:'<p>As long as this weapon is within your reach and you are attuned to it, you and allies within 30 feet of you gain the following benefits.</p><p><strong>Alarm.</strong> The weapon magically awakens each subject who is sleeping naturally when combat begins. This benefit does not wake a subject from magically induced sleep.</p><p><strong>Supernatural Readiness.</strong> Each subject has Advantage on its Initiative rolls.</p>'},
+
+  // Tier 10
+  {id:'armor_resist',name:'Armor of Resistance',tier:10,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p231",baseItems:WA,multi:false,
+   desc:'<p>You have Resistance to one type of damage while you wear this armor. The DM chooses the type or determines it randomly by rolling on the following table.</p><table class="dtable"><thead><tr><th>d10</th><th>Damage Type</th></tr></thead><tbody><tr><td>1</td><td>Acid</td></tr><tr><td>2</td><td>Cold</td></tr><tr><td>3</td><td>Fire</td></tr><tr><td>4</td><td>Force</td></tr><tr><td>5</td><td>Lightning</td></tr><tr><td>6</td><td>Necrotic</td></tr><tr><td>7</td><td>Poison</td></tr><tr><td>8</td><td>Psychic</td></tr><tr><td>9</td><td>Radiant</td></tr><tr><td>10</td><td>Thunder</td></tr></tbody></table>'},
+
+  {id:'dagger_venom',name:'Dagger of Venom',tier:10,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p248",baseItems:null,multi:false,
+   desc:'<p>You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon. You can take a Bonus Action to magically coat the blade with poison. The poison remains for 1 minute or until an attack using this weapon hits a creature. That creature must succeed on a DC 15 Constitution saving throw or take 2d10 Poison damage and have the Poisoned condition for 1 minute. The weapon cannot be used this way again until the next dawn.</p>'},
+
+  {id:'elven_chain',name:'Elven Chain',tier:10,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p257",baseItems:WE,multi:false,
+   desc:'<p>You gain a +1 bonus to Armor Class while you wear this armor. You are considered trained with this armor even if you lack training with Medium or Heavy armor.</p>'},
+
+  {id:'ring_feather',name:'Ring of Feather Falling',tier:10,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p293",baseItems:null,multi:false,
+   desc:'<p>When you fall while wearing this ring, you descend 60 feet per round and take no damage from falling.</p>'},
+
+  {id:'ring_jumping',name:'Ring of Jumping',tier:10,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p293",baseItems:null,multi:false,
+   desc:'<p>While wearing this ring, you can cast Jump from it, but can target only yourself when you do so.</p>'},
+
+  {id:'ring_mind_shield',name:'Ring of Mind Shielding',tier:10,rarity:'uncommon',att:true,charges:0,isContainer:false,source:"DMG'24 p293",baseItems:null,multi:false,
+   desc:'<p>While wearing this ring, you are immune to magic that allows other creatures to read your thoughts, determine whether you are lying, know your alignment, or know your creature type. Creatures can telepathically communicate with you only if you allow it.</p><p>You can take a Magic action to cause the ring to become imperceptible until you take another Magic action to make it perceptible, until you remove the ring, or until you die.</p><p>If you die while wearing the ring, your soul enters it, unless it already houses a soul. You can remain in the ring or depart for the afterlife. As long as your soul is in the ring, you can telepathically communicate with any creature wearing it. A wearer cannot prevent this telepathic communication.</p>'},
+
+  {id:'shield2',name:'Shield +2',tier:10,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p303",baseItems:null,multi:false,
+   desc:'<p>While holding this Shield, you have a +2 bonus to Armor Class, in addition to the Shield\'s normal bonus to AC.</p>'},
+
+  {id:'uncommon_wondrous',name:'Uncommon Wondrous Item (not cursed)',tier:10,rarity:'varies',att:null,charges:0,isContainer:false,source:'Rule',baseItems:null,multi:true,
+   desc:'<p>You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan.</p><p>Choose any Uncommon Wondrous Item that is not cursed. See the Dungeon Master\'s Guide for available items.</p>'},
+
+  {id:'wand_warmage2',name:'Wand of the War Mage +2',tier:10,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p322",baseItems:null,multi:false,
+   desc:'<p>While holding this wand, you gain a +2 bonus to spell attack rolls. In addition, you ignore Half Cover when making a spell attack roll.</p><p><em>Requires Attunement By a Spellcaster.</em></p>'},
+
+  {id:'weapon2',name:'Weapon +2',tier:10,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p324",baseItems:WSG,multi:false,
+   desc:'<p>You have a +2 bonus to attack and damage rolls made with this magic weapon.</p>'},
+
+  {id:'wraps2',name:'Wraps of Unarmed Power +2',tier:10,rarity:'rare',att:false,charges:0,isContainer:false,source:"DMG'24 p325",baseItems:null,multi:false,
+   desc:'<p>While wearing these wraps, you have a +2 bonus to attack rolls and damage rolls made with your Unarmed Strikes. Those strikes deal your choice of Force damage or their normal damage type.</p>'},
+
+  {id:'armor2',name:'Armor +2',tier:14,rarity:'veryrare',att:false,charges:0,isContainer:false,source:"DMG'24 p230",baseItems:WA,multi:false,
+   desc:'<p>You have a +2 bonus to AC while wearing this armor.</p>'},
+
+  {id:'arrow_shield',name:'Arrow-Catching Shield',tier:14,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p231",baseItems:null,multi:false,
+   desc:'<p>You gain a +2 bonus to Armor Class against ranged attack rolls while you wield this Shield. This bonus is in addition to the Shield\'s normal bonus to AC. Whenever an attacker makes a ranged attack roll against a target within 5 feet of you, you can take a Reaction to become the target of the attack instead.</p>'},
+
+  {id:'flame_tongue',name:'Flame Tongue',tier:14,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p263",baseItems:WF,multi:false,
+   desc:'<p>While holding this magic weapon, you can take a Bonus Action and use a command word to cause flames to engulf the damage-dealing part of the weapon. These flames shed Bright Light in a 40-foot radius and Dim Light for an additional 40 feet. While the weapon is ablaze, it deals an extra 2d6 Fire damage on a hit. The flames last until you take a Bonus Action to issue the command again or until you drop, stow, or sheathe the weapon.</p>'},
+
+  {id:'rare_wondrous',name:'Rare Wondrous Item (not cursed)',tier:14,rarity:'varies',att:null,charges:0,isContainer:false,source:'Rule',baseItems:null,multi:true,
+   desc:'<p>You can learn this option multiple times and must select a different item each time; each item selected counts as a different plan.</p><p>Choose any Rare Wondrous Item that is not cursed. See the Dungeon Master\'s Guide for available items.</p>'},
+
+  {id:'ring_free',name:'Ring of Free Action',tier:14,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p293",baseItems:null,multi:false,
+   desc:'<p>While you wear this ring, Difficult Terrain does not cost you extra movement. In addition, magic can neither reduce any of your Speeds nor cause you to have the Paralyzed or Restrained condition.</p>'},
+
+  {id:'ring_protection',name:'Ring of Protection',tier:14,rarity:'rare',att:true,charges:0,isContainer:false,source:"DMG'24 p294",baseItems:null,multi:false,
+   desc:'<p>You gain a +1 bonus to Armor Class and saving throws while wearing this ring.</p>'},
+
+  {id:'ring_ram',name:'Ring of the Ram',tier:14,rarity:'rare',att:true,charges:3,isContainer:false,source:"DMG'24 p296",baseItems:null,multi:false,
+   desc:'<p>This ring has 3 charges and regains 1d3 expended charges daily at dawn. While wearing the ring, you can take a Magic action to expend 1 to 3 charges to make a ranged spell attack against one creature you can see within 60 feet of yourself. The ring produces a spectral ram\'s head and makes its attack roll with a +7 bonus. On a hit, for each charge you spend, the target takes 2d10 Force damage and is pushed 5 feet away from you.</p><p>Alternatively, you can expend 1 to 3 of the ring\'s charges as a Magic action to try to break a nonmagical object you can see within 60 feet of yourself that is not being worn or carried. The ring makes a Strength check with a +5 bonus for each charge you spend.</p>'}
+];
+var SC_DATA={
+  alchemist:{
+    name:'Alchemist',
+    source:'EFA p12',
+    tools:'Alchemist\'s Supplies, Herbalism Kit',
+    spells:{3:['Healing Word','Ray of Sickness'],5:['Flaming Sphere','Melf\'s Acid Arrow'],9:['Gaseous Form','Mass Healing Word'],13:['Death Ward','Vitriolic Sphere'],17:['Cloudkill','Raise Dead']},
+    features:{
+      3:[
+        {n:'Tools of the Trade',t:'<p><b>Tool Proficiency.</b> You gain proficiency with Alchemist\'s Supplies and the Herbalism Kit. If you already have one of these proficiencies, you gain proficiency with one other type of Artisan\'s Tools of your choice (or with two other types if you have both).</p><p><b>Potion Crafting.</b> When you brew a potion using the crafting rules in the Dungeon Master\'s Guide, the amount of time required to craft it is halved.</p>'},
+        {n:'Experimental Elixir',t:'<p>Whenever you finish a Long Rest while holding Alchemist\'s Supplies, you can use that tool to magically produce two elixirs. For each elixir, roll on the Experimental Elixir table for the elixir\'s effect, which is triggered when someone drinks the elixir. The elixir appears in a vial, and the vial vanishes when the elixir is drunk or poured out. If any elixir remains when you finish a Long Rest, the elixir and its vial vanish.</p><p><b>Drinking an Elixir.</b> As a Bonus Action, a creature can drink the elixir or administer it to another creature within 5 feet of itself.</p><p><b>Creating Additional Elixirs.</b> As a Magic action while holding Alchemist\'s Supplies, you can expend one spell slot to create another elixir. When you do so, you choose its effect from the Experimental Elixir table rather than rolling.</p><p>When you reach certain Artificer levels, you can make an additional elixir at the end of each Long Rest: a total of three at level 5, four at level 9, and five at level 15.</p><p><b>Experimental Elixir Table (1d6)</b><br>1 — <b>Healing.</b> The drinker regains a number of Hit Points equal to 2d8 plus your Intelligence modifier. The number of Hit Points restored increases by 1d8 when you reach Artificer levels 9 (3d8) and 15 (4d8).<br>2 — <b>Swiftness.</b> The drinker\'s Speed increases by 10 feet for 1 hour. This bonus increases when you reach Artificer levels 9 (15 feet) and 15 (20 feet).<br>3 — <b>Resilience.</b> The drinker gains a +1 bonus to AC for 10 minutes. The duration increases when you reach Artificer levels 9 (1 hour) and 15 (8 hours).<br>4 — <b>Boldness.</b> The drinker can roll 1d4 and add the number rolled to every attack roll and saving throw they make for the next minute. The duration increases when you reach Artificer levels 9 (10 minutes) and 15 (1 hour).<br>5 — <b>Flight.</b> The drinker gains a Fly Speed of 10 feet for 10 minutes. The Fly Speed increases when you reach Artificer levels 9 (20 feet) and 15 (30 feet).<br>6 — You determine the elixir\'s effect by choosing one of the other rows in this table.</p>'}
+      ],
+      5:[
+        {n:'Alchemical Savant',t:'<p>Whenever you cast a spell using your Alchemist\'s Supplies as the Spellcasting Focus, you gain a bonus to one roll of the spell. That roll must restore Hit Points or be a damage roll that deals Acid, Fire, or Poison damage. The bonus equals your Intelligence modifier (minimum bonus of +1).</p>'}
+      ],
+      9:[
+        {n:'Restorative Reagents',t:'<p>You can cast Lesser Restoration without expending a spell slot and without preparing the spell, provided you use Alchemist\'s Supplies as the Spellcasting Focus. You can do so a number of times equal to your Intelligence modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.</p>'}
+      ],
+      15:[
+        {n:'Chemical Mastery',t:'<p><b>Alchemical Eruption.</b> When you cast an Artificer spell that deals Acid, Fire, or Poison damage to a target, you can also deal 2d8 Force damage to that target. You can use this benefit only once on each of your turns.</p><p><b>Chemical Resistance.</b> You gain Resistance to Acid damage and Poison damage. You also gain Immunity to the Poisoned condition.</p><p><b>Conjured Cauldron.</b> You can cast Tasha\'s Bubbling Cauldron without expending a spell slot, without preparing the spell, and without Material components, provided you use Alchemist\'s Supplies as the Spellcasting Focus. Once you use this feature, you can\'t use it again until you finish a Long Rest.</p>'}
+      ]
+    }
+  },
+  armorer:{
+    name:'Armorer',
+    source:'EFA p14',
+    tools:'Smith\'s Tools',
+    spells:{3:['Magic Missile','Thunderwave'],5:['Mirror Image','Shatter'],9:['Hypnotic Pattern','Lightning Bolt'],13:['Fire Shield','Greater Invisibility'],17:['Passwall','Wall of Force']},
+    features:{
+      3:[
+        {n:'Tools of the Trade',t:'<p><b>Armor Training.</b> You gain training with Heavy armor.</p><p><b>Tool Proficiency.</b> You gain proficiency with Smith\'s Tools. If you already have this tool proficiency, you gain proficiency with one other type of Artisan\'s Tools of your choice.</p><p><b>Armor Crafting.</b> When you craft nonmagical or magic armor, the amount of time required to craft it is halved.</p>'},
+        {n:'Arcane Armor',t:'<p>As a Magic action while you have Smith\'s Tools in hand, you can turn a suit of armor you are wearing into Arcane Armor. The armor continues to be Arcane Armor until you don another suit of armor or you die.</p><p>You gain the following benefits while wearing your Arcane Armor.</p><p><b>No Strength Requirement.</b> If the armor normally has a Strength requirement, the Arcane Armor lacks this requirement for you.</p><p><b>Quick Don and Doff.</b> You can don or doff the armor as a Utilize action. The armor can\'t be removed against your will.</p><p><b>Spellcasting Focus.</b> You can use the Arcane Armor as a Spellcasting Focus for your Artificer spells.</p>'},
+        {n:'Armor Model',t:'<p>You can customize your Arcane Armor. When you do so, choose one of the following armor models: Dreadnaught, Guardian, or Infiltrator. The model you choose gives you special benefits while you wear it.</p><p>Each model includes a special weapon. When you attack with that weapon, you can add your Intelligence modifier, instead of your Strength or Dexterity modifier, to the attack and damage rolls.</p><p>You can change the armor\'s model whenever you finish a Short or Long Rest if you have Smith\'s Tools in hand.</p><p><b>Dreadnaught.</b> You design your armor to become a towering juggernaut in battle.<br><em>Force Demolisher.</em> An arcane wrecking ball or sledgehammer projects from your armor. The demolisher counts as a Simple Melee weapon with the Reach property, and it deals 1d10 Force damage on a hit. If you hit a creature that is at least one size smaller than you with the demolisher, you can push the creature up to 10 feet straight away from yourself or pull the creature up to 10 feet toward yourself.<br><em>Giant Stature.</em> As a Bonus Action, you transform and enlarge your armor for 1 minute. For the duration, your reach increases by 5 feet, and if you are smaller than Large, you become Large, along with anything you are wearing. If there isn\'t enough room for you to increase your size, your size doesn\'t change. You can use this Bonus Action a number of times equal to your Intelligence modifier (minimum of once). You regain all expended uses when you finish a Long Rest.</p><p><b>Guardian.</b> You design your armor to be in the front line of conflict.<br><em>Thunder Pulse.</em> You can discharge concussive blasts with strikes from your armor. The pulse counts as a Simple Melee weapon and deals 1d8 Thunder damage on a hit. A creature hit by the pulse has Disadvantage on attack rolls against targets other than you until the start of your next turn.<br><em>Defensive Field.</em> While Bloodied, you can take a Bonus Action to gain Temporary Hit Points equal to your Artificer level. You lose these Temporary Hit Points if you doff the armor.</p><p><b>Infiltrator.</b> You customize your armor for subtler undertakings.<br><em>Lightning Launcher.</em> A gemlike node appears on your armor, from which you can shoot bolts of lightning. The launcher counts as a Simple Ranged weapon with a normal range of 90 feet and a long range of 300 feet, and it deals 1d6 Lightning damage on a hit. Once on each of your turns when you hit a creature with the launcher, you can deal an extra 1d6 Lightning damage to that target.<br><em>Powered Steps.</em> Your Speed increases by 5 feet.<br><em>Dampening Field.</em> You have Advantage on Dexterity (Stealth) checks. If the armor imposes Disadvantage on such checks, the Advantage and Disadvantage cancel each other, as normal.</p>'}
+      ],
+      5:[
+        {n:'Extra Attack',t:'<p>You can attack twice instead of once whenever you take the Attack action on your turn.</p>'}
+      ],
+      9:[
+        {n:'Improved Armorer',t:'<p><b>Armor Replication.</b> You learn an additional plan for your Replicate Magic Item feature, and it must be in the Armor category. If you replace that plan, you must replace it with another Armor plan.</p><p>In addition, you can create an additional item with that feature, and the item must also be in the Armor category.</p><p><b>Improved Arsenal.</b> You gain a +1 bonus to attack and damage rolls made with the special weapon of your Arcane Armor model.</p>'}
+      ],
+      15:[
+        {n:'Perfected Armor',t:'<p>Your Arcane Armor gains additional benefits based on its model, as detailed below.</p><p><b>Dreadnaught.</b> The damage die of your Force Demolisher increases to 2d6 Force damage. In addition, when you use your Giant Stature, your reach increases by 10 feet, your size can increase to Large or Huge (your choice), and you have Advantage on Strength checks and Strength saving throws for the duration.</p><p><b>Guardian.</b> The damage die of your Thunder Pulse increases to 1d10 Thunder damage. In addition, when a Huge or smaller creature you can see ends its turn within 30 feet of you, you can take a Reaction to magically force that creature to make a Strength saving throw against your spell save DC. On a failed save, you pull the creature up to 25 feet directly toward you to an unoccupied space. If you pull the target to a space within 5 feet of yourself, you can make a melee weapon attack against it as part of this Reaction. You can take this Reaction a number of times equal to your Intelligence modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.</p><p><b>Infiltrator.</b> The damage die of your Lightning Launcher increases to 2d6 Lightning damage. Any creature that takes Lightning damage from your Lightning Launcher glimmers with magical light until the start of your next turn. The glimmering creature sheds Dim Light in a 5-foot radius, and it has Disadvantage on attack rolls against you, as the light jolts it if it attacks you. Additionally, as a Bonus Action, you can gain a Fly Speed equal to twice your Speed until the end of the current turn. You can take this Bonus Action a number of times equal to your Intelligence modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.</p>'}
+      ]
+    }
+  },
+  artillerist:{
+    name:'Artillerist',
+    source:'EFA p16',
+    tools:'Woodcarver\'s Tools',
+    spells:{3:['Shield','Thunderwave'],5:['Scorching Ray','Shatter'],9:['Fireball','Wind Wall'],13:['Ice Storm','Wall of Fire'],17:['Cone of Cold','Wall of Force']},
+    features:{
+      3:[
+        {n:'Tools of the Trade',t:'<p><b>Ranged Weaponry.</b> You gain proficiency with Martial Ranged weapons.</p><p><b>Tool Proficiency.</b> You gain proficiency with Woodcarver\'s Tools. If you already have this proficiency, you gain proficiency with one other type of Artisan\'s Tools of your choice.</p><p><b>Wand Crafting.</b> When you craft a magic Wand, the amount of time required to craft it is halved.</p>'},
+        {n:'Eldritch Cannon',t:'<p>Using Smith\'s Tools or Woodcarver\'s Tools, you can take a Magic action to create a Small or Tiny Eldritch Cannon in an unoccupied space on a horizontal surface within 5 feet of yourself. You determine its appearance, including whether you carry it or not (and your choice of legs or wheels, for the latter). It disappears if it is reduced to 0 Hit Points or after 1 hour. You can dismiss it early as a Magic action.</p><p>Once you create a cannon, you can\'t do so again until you finish a Long Rest or expend a spell slot to create one. You can have only one cannon at a time and can\'t create one while you already have one.</p>{{ELDRITCH_CANNON_STATS}}'}
+      ],
+      5:[
+        {n:'Arcane Firearm',t:'<p>When you finish a Long Rest, you can use Woodcarver\'s Tools to carve special sigils into a Rod, Staff, Wand, or Martial Ranged weapon and thereby turn it into your Arcane Firearm. The sigils disappear from the object if you later carve them on a different item. The sigils otherwise last indefinitely.</p><p>You can use your Arcane Firearm as a Spellcasting Focus for your Artificer spells. When you cast an Artificer spell through the firearm, roll 1d8, and you gain a bonus to one of the spell\'s damage rolls equal to the number rolled.</p>'}
+      ],
+      9:[
+        {n:'Explosive Cannon',t:'<p>Every Eldritch Cannon you create is now more destructive. You gain the following benefits.</p><p><b>Detonate.</b> When your cannon takes damage, you can take a Reaction to command the cannon to detonate if you are within 60 feet of it. Doing so destroys the cannon and forces each creature within 20 feet of it to make a Dexterity saving throw against your spell save DC, taking 3d10 Force damage on a failed save or half as much damage on a successful one.</p><p><b>Firepower.</b> The cannon\'s damage rolls and the number of Temporary Hit Points granted by Protector increase by 1d8.</p>'}
+      ],
+      15:[
+        {n:'Fortified Position',t:'<p>You\'re a master at forming well-defended emplacements using your Eldritch Cannon. You gain the following benefits.</p><p><b>Double Firepower.</b> You can now have two cannons at the same time, and you can create two with the same Magic action. (If you expend a spell slot to create the first cannon, you must expend another spell slot to create the second.) You can activate both of them with the same Bonus Action, ordering them to use the same activation option or different ones. You can\'t create a third cannon while you have two.</p><p><b>Shimmering Field Projection.</b> You and your allies have Half Cover while within 10 feet of your Eldritch Cannon.</p>'}
+      ]
+    }
+  },
+  battlesmith:{
+    name:'Battle Smith',
+    source:'EFA p18',
+    tools:'Smith\'s Tools',
+    spells:{3:['Heroism','Shield'],5:['Shining Smite','Warding Bond'],9:['Aura of Vitality','Conjure Barrage'],13:['Aura of Purity','Fire Shield'],17:['Banishing Smite','Mass Cure Wounds']},
+    features:{
+      3:[
+        {n:'Tools of the Trade',t:'<p><b>Tool Proficiency.</b> You gain proficiency with Smith\'s Tools. If you already have this proficiency, you gain proficiency with one other type of Artisan\'s Tools of your choice.</p><p><b>Weapon Crafting.</b> When you craft a nonmagical or magic weapon, the amount of time required to craft it is halved.</p>'},
+        {n:'Battle Ready',t:'<p>Your combat training and your experiments with magic have paid off in two ways.</p><p><b>Arcane Empowerment.</b> When you attack with a magic weapon, you can use your Intelligence modifier, instead of your Strength or Dexterity modifier, for the attack and damage rolls.</p><p><b>Weapon Knowledge.</b> You gain proficiency with Martial weapons. You can use a weapon with which you have proficiency as a Spellcasting Focus for your Artificer spells.</p>'},
+        {n:'Steel Defender',t:'<p>Your tinkering has borne you a companion, a Steel Defender. You determine the defender\'s appearance and whether it has two legs or four; your choices don\'t affect the defender\'s game statistics.</p><p>The defender is Friendly to you and your allies and obeys you. It vanishes if you die.</p><p><b>The Defender in Combat.</b> In combat, the defender acts during your turn. It can move and take its Reaction on its own, but the only action it takes is the Dodge action unless you take a Bonus Action to command it to take an action. If you have the Incapacitated condition, the defender acts on its own and isn\'t limited to the Dodge action.</p><p><b>Restoring or Replacing the Defender.</b> If the defender has died within the last hour, you can take a Magic action to touch it and expend a spell slot. The defender returns to life after 1 minute with all its Hit Points restored. Whenever you finish a Long Rest, you can create a new defender if you have Smith\'s Tools in hand. If you already have a defender from this feature, the first one vanishes.</p>{{STEEL_DEFENDER_STATS}}'}
+      ],
+      5:[
+        {n:'Extra Attack',t:'<p>You can attack twice instead of once whenever you take the Attack action on your turn. You can forgo one of your attacks when you take the Attack action to command your Steel Defender to take the Force-Empowered Rend action.</p>'}
+      ],
+      9:[
+        {n:'Arcane Jolt',t:'<p>When either you hit a target with an attack roll using a magic weapon or your Steel Defender hits a target, you can channel magical energy through the strike to create one of the following effects:</p><p><b>Destructive Energy.</b> The target takes an extra 2d6 Force damage.</p><p><b>Restorative Energy.</b> Choose one creature or object you can see within 30 feet of the target. Healing energy flows into the chosen recipient, restoring 2d6 Hit Points to it.</p><p>You can use this energy a number of times equal to your Intelligence modifier (minimum of once), but you can do so no more than once per turn. You regain all expended uses when you finish a Long Rest.</p>'}
+      ],
+      15:[
+        {n:'Improved Defender',t:'<p>Your Arcane Jolt and Steel Defender have become more powerful, granting these benefits.</p><p><b>Improved Jolt.</b> The extra damage and healing of your Arcane Jolt both increase to 4d6.</p><p><b>Improved Deflection.</b> Whenever your Steel Defender uses its Deflect Attack, the attacker takes Force damage equal to 1d4 plus your Intelligence modifier.</p>'}
+      ]
+    }
+  },
+  cartographer:{
+    name:'Cartographer',
+    source:'EFA p20',
+    tools:'Calligrapher\'s Supplies, Cartographer\'s Tools',
+    spells:{3:['Faerie Fire','Guiding Bolt','Healing Word'],5:['Locate Object','Mind Spike'],9:['Call Lightning','Clairvoyance'],13:['Banishment','Locate Creature'],17:['Scrying','Teleportation Circle']},
+    features:{
+      3:[
+        {n:'Tools of the Trade',t:'<p><b>Tool Proficiency.</b> You gain proficiency with Calligrapher\'s Supplies and Cartographer\'s Tools. If you already have one of these proficiencies, you gain proficiency with one other type of Artisan\'s Tools of your choice (or with two other types if you have both).</p><p><b>Scroll Crafting.</b> When you scribe a Spell Scroll using the crafting rules in the Player\'s Handbook, the amount of time required to craft it is halved.</p>'},
+        {n:'Adventurer\'s Atlas',t:'<p>Whenever you finish a Long Rest while holding Cartographer\'s Tools, you can use that tool to create a set of magical maps by touching at least two creatures (one of whom can be yourself), up to a maximum number of creatures equal to 1 plus your Intelligence modifier (minimum of two creatures). Each target receives a magical map, which constantly updates to show the relative position of all the map holders but is illegible to all others. The maps last until you die or until you use this feature again, at which point any existing maps created by this feature immediately vanish.</p><p>While carrying the map, a target gains the following benefits.</p><p><b>Awareness.</b> The target adds 1d4 to its Initiative rolls.</p><p><b>Positioning.</b> The target knows the location of all other map holders that are on the same plane of existence as itself. When casting a spell or creating another effect that requires being able to see the effect\'s target, a map holder can target another map holder regardless of sight or cover, so long as the other map holder is still within the effect\'s range.</p>'},
+        {n:'Mapping Magic',t:'<p>You gain the following benefits.</p><p><b>Illuminated Cartography.</b> You can cast Faerie Fire without expending a spell slot, outlining the affected creatures as if in ink. You can do so a number of times equal to your Intelligence modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.</p><p><b>Portal Jump.</b> On your turn, you can spend an amount of movement equal to half your Speed (round down) to teleport to an unoccupied space you can see within 10 feet of yourself or within 5 feet of a creature that is within 30 feet of you and holding one of your Adventurer\'s Atlas maps. You can\'t use this benefit if your Speed is 0.</p>'}
+      ],
+      5:[
+        {n:'Guided Precision',t:'<p>Once per turn, whenever you cast a spell from your Cartographer Spells list or hit a creature affected by your Faerie Fire with an attack roll, you can add your Intelligence modifier to one damage roll of the spell or attack.</p><p>In addition, taking damage can\'t cause you to lose Concentration on Faerie Fire.</p>'}
+      ],
+      9:[
+        {n:'Ingenious Movement',t:'<p>When you use your Flash of Genius, you or a willing creature of your choice that you can see within 30 feet of yourself can teleport up to 30 feet to an unoccupied space you can see as part of that same Reaction.</p>'}
+      ],
+      15:[
+        {n:'Superior Atlas',t:'<p>Your Adventurer\'s Atlas improves, gaining the following benefits.</p><p><b>Safe Haven.</b> When a map holder would be reduced to 0 Hit Points but not killed outright, that creature can destroy its map. The creature\'s Hit Points instead change to a number equal to twice your Artificer level, and the creature is teleported to an unoccupied space within 5 feet of you or another map holder of its choice.</p><p><b>Unerring Path.</b> If you are one of the map holders for your Adventurer\'s Atlas, you can cast Find the Path without expending a spell slot, without preparing the spell, and without needing spell components. Once you use this benefit, you can\'t use it again until you finish a Long Rest.</p>'}
+      ]
+    }
+  },
+  reanimator:{
+    name:'Reanimator',
+    source:'UA4 - Horror Subclasses (06.05.2025)',
+    tools:'Tinker\'s Tools or other Artisan\'s Tools',
+    spells:{3:['False Life','Spare the Dying','Witch Bolt'],5:['Blindness/Deafness','Enhance Ability'],9:['Animate Dead','Lightning Bolt'],13:['Blight','Death Ward'],17:['Antilife Shell','Raise Dead']},
+    features:{
+      3:[
+        {n:'Jolt to Life',t:'<p>When you cast Spare the Dying, you can modify the spell so that it sends a jolt of electricity through the target, reviving it. The target regains 1 Hit Point, and each creature in a 10-foot Emanation originating from the target makes a Dexterity saving throw against your spell save DC. On a failed save, the creatures take Lightning damage equal to 1d4 plus half your Artificer level (round up). On a successful save, they take half as much damage.</p><p>You can modify the spell this way a number of times equal to your Intelligence modifier, and you regain all expended uses when you finish a Long Rest.</p>'},
+        {n:'Reanimated Companion',t:'<p>Using Tinker\'s Tools or another type of Artisan\'s Tools with which you have proficiency, you can take a Magic action to create a Reanimated Companion through the power of necromancy and science. The companion manifests in an unoccupied space within 5 feet of you. You determine the companion\'s appearance; your choices don\'t affect the companion\'s game statistics.</p><p>The companion is Friendly to you and your allies and obeys you. It lasts until you finish a Long Rest or until you take a Magic action to dismiss it early, at which point it harmlessly collapses into a pile of viscera. It immediately drops to 0 Hit Points and dies (triggering its Death Burst trait) if you die.</p><p>Once you create a companion, you can\'t do so again until you finish a Long Rest or expend a spell slot to create one. You can have only one companion at a time and can\'t create one while your companion is present.</p><p><b>The Companion in Combat.</b> In combat, the companion acts during your turn. It can move and take its Reaction on its own, but the only action it takes is the Dodge action unless you take a Bonus Action to command it to take an action. If you have the Incapacitated condition, the companion acts on its own and isn\'t limited to the Dodge action.</p>{{COMPANION_STATS}}<p><b>Death Burst.</b> The companion explodes when it dies. Dexterity Saving Throw: DC equals your spell save DC, each creature in a 10-foot Emanation originating from the companion. Failure: 2d6 Necrotic damage.</p><p><b>Lightning Absorption.</b> Whenever the companion is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt.</p><p><b>Dreadful Swipe (Action).</b> Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d4 + 2 plus your Intelligence modifier Necrotic damage, and the target can\'t take Opportunity Attacks until the start of its next turn.</p>'}
+      ],
+      5:[
+        {n:'Strange Modifications',t:'<p>Whenever you create a Reanimated Companion, it gains one of the following options of your choice. Choose when you create the companion:</p><p><b>Arcane Conduit.</b> You can cast spells as though you were in the companion\'s space, but you must use your own senses. Once per turn, when you cast an Artificer spell from the Evocation or Necromancy schools and deal damage while your companion is within 120 feet of you, you can add your Intelligence modifier to one damage roll of that spell.</p><p><b>Ferocity.</b> When you command your companion to take the Dreadful Swipe action, the companion can use it twice.</p>'}
+      ],
+      9:[
+        {n:'Improved Reanimation',t:'<p>You experiment and alter your companion further. Whenever you create a Reanimated Companion, it gains one of the following options of your choice. Choose when you create the companion:</p><p><b>Bloated.</b> The companion becomes Large or Medium (your choice). Whenever it hits a Large or smaller creature with its Dreadful Swipe action, that creature can also be pushed up to 10 feet away from the companion. Additionally, you can add your Intelligence modifier to the damage dealt by the companion\'s Death Burst.</p><p><b>Gaunt.</b> The companion\'s Speed increases to 45 feet, and it gains a Climb Speed equal to its Speed. It can climb difficult surfaces, including along ceilings, without needing to make an ability check. In addition, whenever a creature of your choice starts its turn within a 10-foot Emanation originating from your companion, the creature must succeed on a Wisdom saving throw against your spell save DC or become Frightened until the start of its next turn.</p><p><b>Moist.</b> The companion gains a Swim Speed equal to its Speed. In addition, whenever the companion is hit by an attack roll from a creature within 10 feet of it, the attacker takes Acid damage equal to your Intelligence modifier.</p>'}
+      ],
+      15:[
+        {n:'Promethean Reanimation',t:'<p>You have mastered the science of revivification, granting you the following benefits.</p><p><b>Facilitated Revival.</b> When you cast Revivify or Raise Dead, the cost of any Material components needed for that spell is halved.</p><p><b>Improved Companion.</b> The damage of your Reanimated Companion\'s Death Burst increases to 4d6. Additionally, any Necrotic damage dealt by your companion ignores Resistance.</p><p><b>Life Transfer.</b> You can siphon the animating magic of your companion to bolster yourself. When you take damage, you can use your Reaction to cause your Reanimated Companion to drop to 0 Hit Points. The companion immediately dies (triggering its Death Burst trait), and you regain Hit Points equal to your Artificer level.</p>'}
+      ]
+    }
+  },
+};
+
+</script>
+<script>
+var S={level:6,party:['Me'],known:[],active:[],tinkerItems:[],tinker:{drain:false,transmute:false},bfilter:'all',intMod:3,conMod:2,tinkerUses:3,fogUses:3,ssiUses:6,subclass:'',sbWidth:280,charName:'My Artificer',elixirs:[],rrUses:0,ccUsed:false,gsUses:0,guardRxnUses:0,infilFlyUses:0,ajUses:0,defenderAlive:false,cannonActive:false,arcFirearm:false,fcUses:0,atlasActive:false,joltUses:0,companionAlive:false};
+var TT={},_tth=null,_ttimer=null,_swapId=null,_tmUid=null,_lrPrimed=false,_editUid=null;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return Math.random().toString(36).slice(2,8);}
+function gd(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
+function getLT(lv){return LT[Math.max(0,Math.min(lv-1,19))];}
+function pMax(){return S.level<2?0:getLT(S.level).plans;}
+function iMax(){return S.level<2?0:getLT(S.level).items;}
+function hasTk(){return S.level>=6;}
+function aMax(){return S.level>=18?6:S.level>=14?5:S.level>=10?4:3;}
+function iMx(){return Math.max(1,S.intMod);}
+function sMax(){return Math.max(2,S.intMod*2);}
+function rC(r){return{common:'rc',uncommon:'ru',rare:'rr',veryrare:'rvr',varies:'rv'}[r]||'ru';}
+function rL(r){return{common:'Common',uncommon:'Uncommon',rare:'Rare',veryrare:'Very Rare',varies:'Varies'}[r]||r;}
+function tL(t){return t===2?'Lv 2+':t===6?'Lv 6+':t===10?'Lv 10+':'Lv 14+';}
+var PC=['#4a9eff','#9b7fea','#4caf7d','#e8904a','#e05252','#c9a84c','#60c0a0','#b87dd0'];
+function pc(i){return PC[i%PC.length];}
+function bId(pid){return pid.split('::')[0];}
+function cN(pid){var p=pid.split('::');return p.length>1?p[1]:'';}
+function save(){try{localStorage.setItem('aw_s',JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    var d=localStorage.getItem('aw_s');
+    if(d){var p=JSON.parse(d);for(var k in p)S[k]=p[k];}
+  }catch(e){}
+  if(!S.tinkerItems)S.tinkerItems=[];
+  if(!S.subclass)S.subclass='';
+  if(!S.sbWidth)S.sbWidth=280;
+  if(!S.charName)S.charName='My Artificer';
+  // Keep party[0] in sync with charName
+  S.party[0]=S.charName;
+}
+
+function RT(id,html){TT[id]=html;}
+function ST(el,id){
+  if(_tth){clearTimeout(_tth);_tth=null;}
+  var box=document.getElementById('tt');
+  box.innerHTML=TT[id]||'';
+  box.style.display='block';
+  var ar=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+  var top=ar.bottom+6;if(top+bh>vh-8)top=ar.top-bh-6;if(top<8)top=8;
+  var left=ar.left;if(left+bw>vw-8)left=vw-bw-8;if(left<8)left=8;
+  box.style.top=top+'px';box.style.left=left+'px';
+}
+function HT(){if(_tth)clearTimeout(_tth);_tth=setTimeout(function(){document.getElementById('tt').style.display='none';},80);}
+function SH(){HT();}
+function toast(m,d){var e=document.getElementById('toast');e.textContent=m;e.classList.add('show');if(_ttimer)clearTimeout(_ttimer);_ttimer=setTimeout(function(){e.classList.remove('show');},d||2800);}
+
+function initDv(){
+  var dv=document.getElementById('dv'),g=document.getElementById('mg'),drag=false,sx=0,sw=0;
+  dv.addEventListener('mousedown',function(e){drag=true;sx=e.clientX;sw=document.getElementById('sidebar').offsetWidth;dv.classList.add('drag');document.body.style.cursor='col-resize';document.body.style.userSelect='none';e.preventDefault();});
+  document.addEventListener('mousemove',function(e){if(!drag)return;var w=Math.max(180,Math.min(500,sw+e.clientX-sx));g.style.gridTemplateColumns=w+'px 4px 1fr';});
+  document.addEventListener('mouseup',function(){if(!drag)return;drag=false;dv.classList.remove('drag');document.body.style.cursor='';document.body.style.userSelect='';});
+}
+
+function toggleMenu(id){
+  var el=document.getElementById(id);
+  var wasOpen=el.style.display!=="none";
+  closeMenus();
+  if(!wasOpen)el.style.display="block";
+}
+function closeMenus(){
+  ["restMenu","settingsMenu"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest("#restMenuWrap")&&!e.target.closest("#settingsMenuWrap"))closeMenus();
+});
+
+var ELIXIR_EFFECTS=[
+  {id:1,name:'Healing',desc:'The drinker regains a number of Hit Points equal to 2d8 plus your Intelligence modifier. The number of Hit Points restored increases by 1d8 when you reach Artificer levels 9 (3d8) and 15 (4d8).'},
+  {id:2,name:'Swiftness',desc:'The drinker\'s Speed increases by 10 feet for 1 hour. This bonus increases when you reach Artificer levels 9 (15 feet) and 15 (20 feet).'},
+  {id:3,name:'Resilience',desc:'The drinker gains a +1 bonus to AC for 10 minutes. The duration increases when you reach Artificer levels 9 (1 hour) and 15 (8 hours).'},
+  {id:4,name:'Boldness',desc:'The drinker can roll 1d4 and add the number rolled to every attack roll and saving throw they make for the next minute. The duration increases when you reach Artificer levels 9 (10 minutes) and 15 (1 hour).'},
+  {id:5,name:'Flight',desc:'The drinker gains a Fly Speed of 10 feet for 10 minutes. The Fly Speed increases when you reach Artificer levels 9 (20 feet) and 15 (30 feet).'}
+];
+function elixirMax(){var lv=S.level;return lv>=15?5:lv>=9?4:lv>=5?3:2;}
+function rollElixir(){var r=Math.ceil(Math.random()*5);return ELIXIR_EFFECTS[r-1];}
+function genElixirs(){
+  S.elixirs=[];
+  var n=elixirMax();
+  for(var i=0;i<n;i++){var e=rollElixir();S.elixirs.push({uid:uid(),id:e.id,name:e.name,desc:e.desc,consumed:false});}
+  save();rElixirs();rSt();
+  toast('Generated '+n+' Experimental Elixirs!',2500);
+}
+function consumeElixir(u){
+  var e=S.elixirs.find(function(x){return x.uid===u;});
+  if(e)e.consumed=!e.consumed;
+  save();rElixirs();
+}
+function rmElixir(u){S.elixirs=S.elixirs.filter(function(x){return x.uid!==u;});save();rElixirs();}
+function rElixirs(){
+  var el=document.getElementById('elixirGrid');if(!el)return;
+  if(S.subclass!=='alchemist'||S.level<3){el.innerHTML='';return;}
+  var html='';
+  S.elixirs.forEach(function(e){
+    var tipId='elix'+e.uid;
+    RT(tipId,'<b>Elixir of '+esc(e.name)+'</b><p>'+esc(e.desc)+'</p><p style="font-size:10px;color:var(--tx3)">Bonus Action: drink or administer to creature within 5 ft. Vanishes at next Long Rest.</p>');
+    html+='<div class="cc'+(e.consumed?' consumed':'')+'"><button class="ccrm" onclick="rmElixir(\''+e.uid+'\')">&#10005;</button>';
+    html+='<div class="ccn" onmouseenter="ST(this,\''+tipId+'\')" onmouseleave="SH()" style="'+(e.consumed?'text-decoration:line-through;opacity:.5':'')+'">'+esc(e.name)+'</div>';
+    html+='<div class="ccb"><button class="bl" onclick="consumeElixir(\''+e.uid+'\')">'+( e.consumed?'↩ Restore':'Consume')+'</button></div></div>';
+  });
+  if(html==='')html='<div class="cadd" onclick="genElixirs()">+ Generate '+elixirMax()+' Elixirs (Long Rest)</div>';
+  else html+='<div class="cadd" onclick="genElixirs()">↻ Reroll All Elixirs</div>';
+  el.innerHTML=html;
+}
+
+function rSCTr(){
+  // Show/hide elixir section
+  var es=document.getElementById('elixirSection');
+  if(es)es.style.display=(S.subclass==='alchemist'&&S.level>=3)?'block':'none';
+
+  var el=document.getElementById('scTracker');if(!el)return;
+  var sc=S.subclass,lv=S.level,im=iMx(),html='';
+  if(!sc||lv<3){el.innerHTML='';return;}
+
+  function pips(cur,max,fn,color,label,sub,extra){
+    var h='<div class="tr"><div class="trl" '+(extra?'onmouseenter="ST(this,\''+extra+'\')" onmouseleave="SH()"':'')+'>'+label+'<small>'+sub+'</small></div><div class="tpw">';
+    for(var i=0;i<max;i++)h+='<div class="tp '+(i<cur?color:'')+'" onclick="'+fn+'('+i+')"></div>';
+    h+='</div></div>';return h;
+  }
+  function toggle(val,fn,label,sub,onLabel,offLabel){
+    return '<div class="tr"><div class="trl">'+label+'<small>'+sub+'</small></div>'
+      +'<div style="display:flex;align-items:center;gap:6px;padding:0 4px">'
+      +'<button class="bl'+(val?' act':'')+'" onclick="'+fn+'()" style="font-size:10px;padding:3px 8px">'+(val?onLabel:offLabel)+'</button>'
+      +'</div></div>';
+  }
+
+  if(sc==='alchemist'){
+    if(lv>=9)html+=pips(S.rrUses,im,'uRR','tb2','Restorative Reagents','Lv 9 · resets Long Rest','');
+    if(lv>=15)html+=toggle(S.ccUsed,'tCC','Conjured Cauldron','Lv 15 · 1/Long Rest','Used','Available');
+  }
+  else if(sc==='armorer'){
+    if(lv>=3)html+=toggle(false,'','Arcane Armor','Lv 3','On','Off'); // cosmetic
+    if(lv>=15){
+      // model-dependent — show all since we don't track model
+      html+=pips(S.gsUses,im,'uGS','tg','Giant Stature uses','Lv 15 Dreadnaught · resets Long Rest','');
+      html+=pips(S.guardRxnUses,im,'uGR','tb2','Guardian Reaction uses','Lv 15 Guardian · resets Long Rest','');
+      html+=pips(S.infilFlyUses,im,'uIF','tp2','Infiltrator Fly uses','Lv 15 Infiltrator · resets Long Rest','');
+    } else if(lv>=3){
+      html+=pips(S.gsUses,im,'uGS','tg','Giant Stature uses','Lv 3 Dreadnaught · resets Long Rest','');
+    }
+  }
+  else if(sc==='artillerist'){
+    if(lv>=3)html+=toggle(S.cannonActive,'tCannon','Eldritch Cannon','Lv 3 · vanishes after 1 hr or 0 HP','Active','Not Active');
+    if(lv>=5)html+=toggle(S.arcFirearm,'tArcFire','Arcane Firearm','Lv 5 · persists until replaced','Designated','Not Set');
+  }
+  else if(sc==='battlesmith'){
+    if(lv>=3)html+=toggle(S.defenderAlive,'tDef','Steel Defender','Lv 3 · persists until slain/dismissed','Alive','Not Present');
+    if(lv>=9)html+=pips(S.ajUses,im,'uAJ','tg','Arcane Jolt uses','Lv 9 · resets Long Rest','');
+  }
+  else if(sc==='cartographer'){
+    if(lv>=3){
+      html+=pips(S.fcUses,im,'uFC','tb2','Faerie Fire (Illuminated Cartography)','Lv 3 · resets Long Rest','');
+      html+=toggle(S.atlasActive,'tAtlas',"Adventurer's Atlas",'Lv 3 · persists until death/reuse','Maps Active','No Maps');
+    }
+  }
+  else if(sc==='reanimator'){
+    if(lv>=3){
+      html+=pips(S.joltUses,im,'uJolt','tg','Jolt to Life uses','Lv 3 · resets Long Rest','');
+      html+=toggle(S.companionAlive,'tComp','Reanimated Companion','Lv 3 · lasts until Long Rest/dismissed','Alive','Not Present');
+    }
+  }
+  el.innerHTML=html;
+}
+
+// Pip updaters for subclass uses
+function uRR(i){var m=iMx();S.rrUses=i<S.rrUses?i:Math.min(i+1,m);save();rSCTr();}
+function uGS(i){var m=iMx();S.gsUses=i<S.gsUses?i:Math.min(i+1,m);save();rSCTr();}
+function uGR(i){var m=iMx();S.guardRxnUses=i<S.guardRxnUses?i:Math.min(i+1,m);save();rSCTr();}
+function uIF(i){var m=iMx();S.infilFlyUses=i<S.infilFlyUses?i:Math.min(i+1,m);save();rSCTr();}
+function uAJ(i){var m=iMx();S.ajUses=i<S.ajUses?i:Math.min(i+1,m);save();rSCTr();}
+function uFC(i){var m=iMx();S.fcUses=i<S.fcUses?i:Math.min(i+1,m);save();rSCTr();}
+function uJolt(i){var m=iMx();S.joltUses=i<S.joltUses?i:Math.min(i+1,m);save();rSCTr();}
+// Toggle handlers
+function tCC(){S.ccUsed=!S.ccUsed;save();rSCTr();}
+function tCannon(){S.cannonActive=!S.cannonActive;save();rSCTr();}
+function tArcFire(){S.arcFirearm=!S.arcFirearm;save();rSCTr();}
+function tDef(){S.defenderAlive=!S.defenderAlive;save();rSCTr();}
+function tAtlas(){S.atlasActive=!S.atlasActive;save();rSCTr();}
+function tComp(){S.companionAlive=!S.companionAlive;save();rSCTr();}
+
+function render(){rSt();rBd();rPt();rKn();rTr();rAc();rTMG();rBr();rHp();rTr2();rSpell();rLRT();rSRT();rSC();rElixirs();rSCTr();}
+
+function rSt(){
+  var pk=pMax(),im=iMax(),kl=S.known.length,al=S.active.length;
+  var att=0;for(var i=0;i<S.active.length;i++)if(S.active[i].attuned)att++;
+  var am=aMax();
+  RT('tp','<b>Known Plans</b><p>You can know '+pk+' plans at level '+S.level+'. Choose from any tier you qualify for. You can replace one per level-up. Click a plan in the sidebar for its description. Click &#10005; to forget it.</p>');
+  RT('ti','<b>Active Magic Items</b><p>Max '+im+' replicated items at level '+S.level+'. Created after a Long Rest with Tinker\'s Tools in hand. Each must use a different plan. If you exceed the max, the oldest vanishes. Items vanish when you die (1d4 days later) or if their plan is replaced.</p>');
+  RT('ta','<b>Attunement Slots</b><p>Max '+am+' attuned items at level '+S.level+'.</p><ul><li>Lv 10: 4 slots (Magic Item Adept)</li><li>Lv 14: 5 slots (Advanced Artifice)</li><li>Lv 18: 6 slots (Magic Item Master)</li></ul><p>You can attune to a created item instantly on creation, or later via the normal process.</p>');
+  var kw=kl>pk?'w':'',aw=al>=im&&im>0?'w':'',atw=att>am?'w':'';
+  var html='<span class="chip" onmouseenter="ST(this,\'tp\')" onmouseleave="SH()">Plans: <b class="'+kw+'">'+kl+'/'+pk+'</b></span>';
+  html+='<span class="chip" onmouseenter="ST(this,\'ti\')" onmouseleave="SH()">Items: <b class="'+aw+'">'+al+'/'+im+'</b></span>';
+  html+='<span class="chip" onmouseenter="ST(this,\'ta\')" onmouseleave="SH()">Attunement: <b class="'+atw+'">'+att+'/'+am+'</b></span>';
+  var tmUses=S.tinkerUses,tmMax=iMx();
+  var tmw=tmUses<tmMax?'w':'';
+  RT('tmh','<b>Lv 1: Tinker\'s Magic</b><p>Uses: '+tmUses+'/'+tmMax+' remaining this Long Rest (= Int mod, min 1). Click to create an item.</p>');
+  html+='<span class="chip" onclick="if(S.level>=1)oTMI()" style="cursor:'+(S.level>=1?'pointer':'default')+';" onmouseenter="ST(this,\'tmh\')" onmouseleave="SH()">Tinker\'s: <b class="'+tmw+'">'+(S.level<1?'—':tmUses+'/'+tmMax)+'</b></span>';
+  document.getElementById('statsRow').innerHTML=html;
+}
+
+function rBd(){
+  var lv=S.level,html='';
+  RT('br','<b>Lv 2: Replicate Magic Item</b><p>After a Long Rest (Tinker\'s Tools in hand), create up to '+iMax()+' magic items from your known plans. Each must use a different plan. Items vanish 1d4 days after you die, or immediately if their plan is replaced. Containers drop contents safely. Wands/Weapons you create can serve as a Spellcasting Focus.</p>');
+  RT('bm','<b>Lv 6: Magic Item Tinker</b><p><b>Charge (Bonus Action):</b> Touch a created item with charges within 5 ft, expend a spell slot, regain charges = slot level.</p><p><b>Drain (Bonus Action):</b> Item vanishes; gain a spell slot (lv 1 if Common; lv 2 if Uncommon/Rare). 1/Long Rest. Slot vanishes at next Long Rest.</p><p><b>Transmute (Magic action):</b> Transform a created item into any other plan you know. 1/Long Rest.</p>');
+  RT('bf','<b>Lv 7: Flash of Genius</b><p>When you or a creature you can see within 30 feet fails an ability check or saving throw, take a Reaction to add your Intelligence modifier (min +1) to the roll, potentially causing it to succeed.</p><p>Uses: '+iMx()+'/Long Rest.'+(lv>=14?' <b>Lv 14 Refreshed Genius:</b> Short Rest recovers 1 use.':'')+(lv>=20?' <b>Lv 20 Soul of Artifice:</b> Short Rest recovers ALL uses if attuned to any magic item.':'')+'</p>');
+  RT('ba','<b>Lv 10: Magic Item Adept</b><p>You can now attune to up to 4 magic items at once.</p>');
+  RT('bs','<b>Lv 11: Spell-Storing Item</b><p>After a Long Rest, store a level 1-3 Artificer spell (action cast time, no consumed material component; need not be prepared) in a Simple/Martial weapon or Spellcasting Focus. Any creature holding it can use a Magic action to produce the spell\'s effect using your spellcasting modifier. Concentration required if the spell requires it. Once per turn. Lasts '+sMax()+' uses (2x Int mod, min 2), or until you store a new spell.</p>');
+  RT('baa','<b>Lv 14: Advanced Artifice</b><p><b>Magic Item Savant:</b> Attune to up to 5 items at once.</p><p><b>Refreshed Genius:</b> Short Rest recovers 1 Flash of Genius use.</p>');
+  RT('bim','<b>Lv 18: Magic Item Master</b><p>You can now attune to up to 6 magic items at once.</p>');
+  RT('bso','<b>Lv 20: Soul of Artifice</b><p><b>Cheat Death:</b> If reduced to 0 HP but not killed outright, disintegrate any number of Uncommon/Rare items from Replicate Magic Item. HP = 20 times the number disintegrated.</p><p><b>Magical Guidance:</b> Short Rest recovers ALL Flash of Genius uses if attuned to any magic item.</p>');
+  if(lv>=2)html+='<div style="margin-bottom:4px"><span class="bdg g" onmouseenter="ST(this,\'br\')" onmouseleave="SH()">Replicate Magic Item</span></div>';
+  if(lv>=6)html+='<div style="margin-bottom:4px"><span class="bdg p" onmouseenter="ST(this,\'bm\')" onmouseleave="SH()">Magic Item Tinker</span></div>';
+  if(lv>=7)html+='<div style="margin-bottom:4px"><span class="bdg b" onmouseenter="ST(this,\'bf\')" onmouseleave="SH()">Flash of Genius</span></div>';
+  if(lv>=10)html+='<div style="margin-bottom:4px"><span class="bdg gn" onmouseenter="ST(this,\'ba\')" onmouseleave="SH()">Magic Item Adept</span></div>';
+  if(lv>=11)html+='<div style="margin-bottom:4px"><span class="bdg b" onmouseenter="ST(this,\'bs\')" onmouseleave="SH()">Spell-Storing Item</span></div>';
+  if(lv>=14)html+='<div style="margin-bottom:4px"><span class="bdg o" onmouseenter="ST(this,\'baa\')" onmouseleave="SH()">Advanced Artifice</span></div>';
+  if(lv>=18)html+='<div style="margin-bottom:4px"><span class="bdg g" onmouseenter="ST(this,\'bim\')" onmouseleave="SH()">Magic Item Master</span></div>';
+  if(lv>=20)html+='<div style="margin-bottom:4px"><span class="bdg g" onmouseenter="ST(this,\'bso\')" onmouseleave="SH()">Soul of Artifice</span></div>';
+  var el2=document.getElementById('lvBadgesInner');if(el2)el2.innerHTML=html;
+}
+
+function rPt(){
+  var html='';
+  for(var i=0;i<S.party.length;i++){
+    var m=(i===0?S.charName:S.party[i])||'',init=(m||'?').charAt(0).toUpperCase();
+    html+='<div class="pm"><div class="av" style="background:'+pc(i)+'">'+esc(init)+'</div>';
+    if(i===0){
+      html+='<span class="pi" style="color:var(--gold2);font-weight:500;border:none;background:transparent;cursor:default;display:flex;align-items:center" title="Edit via character name field above">'+esc(m)+'</span>';
+    } else {
+      html+='<input class="pi" value="'+esc(m)+'" onchange="upPM('+i+',this.value)" placeholder="Party member name...">';
+      html+='<button class="bxs" onclick="rmPM('+i+')">&#10005;</button>';
+    }
+    html+='</div>';
+  }
+  document.getElementById('partyList').innerHTML=html;
+}
+
+function rKn(){
+  var pk=pMax();
+  document.getElementById('plansCount').textContent=S.known.length+'/'+pk;
+  if(S.level<2){document.getElementById('knownList').innerHTML='<div class="emp">Available at level 2</div>';return;}
+  var html='';
+  for(var i=0;i<pk;i++){
+    var pid=S.known[i]||'',bid=pid?bId(pid):'',def=bid?gd(bid):null;
+    var cn=pid&&pid.indexOf('::')>-1?cN(pid):'';
+    var lbl=cn?cn:(def&&!def.multi?def.name:(def?def.name:'— empty slot —'));
+    if(!pid)lbl='— empty slot —';
+    var tipId='pti'+i;
+    if(pid&&def){
+      var tipHtml=def.multi?('<b>'+esc(cn||def.name)+'</b>'+(def.customDesc?'<p>'+esc(def.customDesc)+'</p>':'<p>'+def.desc.replace(/<[^>]+>/g,'').slice(0,200)+'</p>')):'<b>'+esc(def.name)+'</b><p>'+rL(def.rarity)+(def.att?' &middot; Attunement':'')+'</p>'+def.desc.slice(0,300);
+      RT(tipId,tipHtml);
+    }
+    var isActive=pid&&S.active.some(function(a){return a.planId===bid;});
+    var canCreate=pid&&!isActive&&S.active.length<iMax()&&iMax()>0;
+    html+='<div class="pli" onmouseenter="'+(pid?'ST(this,\''+tipId+'\')':'')+'" onmouseleave="SH()" onclick="'+(pid&&!def.multi?'sDesc("'+bid+'")':'')+'">';
+    html+='<div class="pls '+(pid?'f':'')+'">'+(pid?'&#10003;':'')+'</div>';
+    html+='<div class="pln '+(pid?'a':'')+'">'+esc(lbl)+'</div>';
+    if(def&&def.att)html+='<span class="pat">Att</span>';
+    if(def)html+='<span class="ptr">'+tL(def.tier)+'</span>';
+    if(pid){
+      if(isActive){
+        html+='<span style="font-size:10px;color:var(--grn);padding:1px 5px;border-radius:10px;background:#1a3328;border:1px solid #2a5a42">Active</span>';
+      } else if(canCreate){
+        html+='<button class="pfg" style="opacity:1;color:var(--grn);font-size:10px;padding:1px 6px;border:1px solid #2a5a42;border-radius:10px;background:#1a3328" onclick="event.stopPropagation();qCr(\''+bid+'\')" title="Create item from this plan">+ Create</button>';
+      }
+      html+='<button class="pfg" onclick="event.stopPropagation();fPlan('+i+')" title="Forget plan">&#10005;</button>';
+    }
+    html+='</div>';
+  }
+  document.getElementById('knownList').innerHTML=html;
+}
+
+function rHp(){
+  document.getElementById('iMod').value=S.intMod;
+  document.getElementById('cMod').value=S.conMod;
+  document.getElementById('lvN').value=S.level;
+  var cn=document.getElementById('charName');if(cn)cn.value=S.charName;
+}
+function setCharName(v){
+  S.charName=v||'My Artificer';
+  S.party[0]=S.charName;
+  save();rPt();rAc();
+}
+var SPELL_TABLE=[
+  [2,2,2,'—','—','—','—'],
+  [2,3,2,'—','—','—','—'],
+  [2,4,3,'—','—','—','—'],
+  [2,5,3,'—','—','—','—'],
+  [2,6,4,2,'—','—','—'],
+  [2,6,4,2,'—','—','—'],
+  [2,7,4,3,'—','—','—'],
+  [2,7,4,3,'—','—','—'],
+  [2,9,4,3,2,'—','—'],
+  [3,9,4,3,2,'—','—'],
+  [3,10,4,3,3,'—','—'],
+  [3,10,4,3,3,'—','—'],
+  [3,11,4,3,3,1,'—'],
+  [4,11,4,3,3,1,'—'],
+  [4,12,4,3,3,2,'—'],
+  [4,12,4,3,3,2,'—'],
+  [4,14,4,3,3,3,1],
+  [4,14,4,3,3,3,1],
+  [4,15,4,3,3,3,2],
+  [4,15,4,3,3,3,2]
+];
+var PROF_BONUS=[2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6];
+function rSpell(){
+  var el=document.getElementById('spellBody');if(!el)return;
+  var lv=S.level,r=SPELL_TABLE[lv-1],pb=PROF_BONUS[lv-1];
+  var labels=['Cantrips','Prepared','1st','2nd','3rd','4th','5th'];
+  RT('spell-tip','<b>Artificer Spellcasting System</b>'
+    +'<p><b>Cantrips:</b> You know '+r[0]+' cantrips permanently (from Spellcasting feature). You can swap one per Long Rest. Bonus cantrip Mending (Tinker\'s Magic) does NOT count against this total.</p>'
+    +'<p><b>Prepared Spells ('+r[1]+'):</b> Choose any '+r[1]+' Artificer spells of levels you have slots for. You can change your whole list after a Long Rest. Intelligence is your spellcasting ability. Subclass spells are always prepared and do NOT count against this total.</p>'
+    +'<p><b>Spellcasting Focus:</b> Thieves\' Tools, Tinker\'s Tools, or Artisan\'s Tools. Wands/Weapons from Replicate Magic Item also work.</p>'
+    +'<p><b>Spell slots</b> recover on a Long Rest.</p>');
+  var html='<div class="spi" style="display:flex;align-items:center;justify-content:space-between">';
+  html+='<span><b>Prof. Bonus:</b> +'+pb+'</span>';
+  html+='<span style="font-size:10px;color:var(--blue2);cursor:default" onmouseenter="ST(this,\'spell-tip\')" onmouseleave="SH()">&#9432; How spells work</span>';
+  html+='</div>';
+  html+='<table class="sptbl"><tr>';
+  for(var h=0;h<labels.length;h++)html+='<td>'+labels[h]+'</td>';
+  html+='</tr><tr>';
+  for(var c=0;c<r.length;c++)html+='<td class="'+(r[c]!=='—'&&c>=2?'hi':'')+'">'+r[c]+'</td>';
+  html+='</tr></table>';
+
+  // Bonus spells from features and subclass
+  var bonusSpells=[];
+  // Always: Mending cantrip from Tinker's Magic
+  bonusSpells.push({src:'Tinker\'s Magic',slvl:'Cantrip',name:'Mending',note:'always known; does not count against cantrip total'});
+  // Subclass spells
+  var sc=SC_DATA[S.subclass];
+  if(sc&&sc.spells){
+    var spellLvls=[3,5,9,13,17];
+    for(var si=0;si<spellLvls.length;si++){
+      var reqLv=spellLvls[si];
+      if(lv>=reqLv&&sc.spells[reqLv]){
+        var spellArr=sc.spells[reqLv];
+        for(var sj=0;sj<spellArr.length;sj++){
+          bonusSpells.push({src:sc.name+' (Lv '+reqLv+')',slvl:'Lv '+reqLv+' unlock',name:spellArr[sj],note:'always prepared; does not count against prepared total'});
+        }
+      }
+    }
+  }
+
+  if(bonusSpells.length){
+    html+='<div class="spi" style="margin-top:8px"><b>Always Prepared</b></div>';
+    var lastSrc='';
+    for(var bi=0;bi<bonusSpells.length;bi++){
+      var bs=bonusSpells[bi];
+      if(bs.src!==lastSrc){
+        html+='<div style="font-size:10px;color:var(--gold2);margin-top:5px;font-weight:600">'+esc(bs.src)+'</div>';
+        lastSrc=bs.src;
+      }
+      html+='<div style="font-size:11px;color:var(--tx3);padding-left:8px">'+esc(bs.name)+'</div>';
+    }
+  }
+
+  // Spellbook count summary
+  var alwaysPrepCount=bonusSpells.filter(function(s){return s.slvl!=='Cantrip';}).length;
+  var cantripCount=r[0]; // from table (does not include Mending)
+  var prepCount=r[1];   // prepared slots
+  var cTipId='csp'+lv,sTipId='ssp'+lv;
+  RT(cTipId,'<b>Cantrips:</b> '+cantripCount+' chosen + Mending (Tinker\'s Magic bonus) = '+(cantripCount+1)+' total');
+  RT(sTipId,'<b>Spells:</b> '+prepCount+' prepared + '+alwaysPrepCount+' always prepared (free from subclass/features) = '+(prepCount+alwaysPrepCount)+' accessible');
+  html+='<div class="spi" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:6px">';
+  html+='<b>Totals:</b>';
+  html+='<div style="font-size:11px;color:var(--tx3);margin-top:3px">';
+  html+='<span onmouseenter="ST(this,\''+cTipId+'\')" onmouseleave="SH()" style="cursor:default;border-bottom:1px dashed var(--tx3)">'+(cantripCount+1)+' cantrip'+(cantripCount+1!==1?'s':'')+'</span>';
+  html+=' &nbsp; <span onmouseenter="ST(this,\''+sTipId+'\')" onmouseleave="SH()" style="cursor:default;border-bottom:1px dashed var(--tx3)">'+(prepCount+alwaysPrepCount)+' spell'+(prepCount+alwaysPrepCount!==1?'s':'')+'</span></div></div>';
+  el.innerHTML=html;
+}
+
+function rTr2(){
+  var el=document.getElementById('traitsBody');if(!el)return;
+  var lv=S.level,c=S.conMod;
+  var avg=lv===1?(8+c):(8+c)+(lv-1)*(5+c);
+  var max=8+c+(lv-1)*(8+c);
+  avg=Math.max(lv,avg);max=Math.max(lv,max);
+  el.innerHTML='<p><b>Primary Ability:</b> Intelligence</p>'
+    +'<p><b>Hit Die:</b> d8 per level</p>'
+    +'<p><b>Avg HP (Lv '+lv+', Con '+S.conMod+'):</b> '+avg+' &nbsp;&nbsp;<b>Max HP:</b> '+max+'</p>'
+    +'<p style="font-size:10px;color:var(--tx3)">Avg = 8+Con at Lv 1, then 5+Con per level. Max = 8+Con per level.</p>'
+    +'<p><b>Saves:</b> Constitution, Intelligence</p>'
+    +'<p><b>Skills (2):</b> Arcana, History, Investigation, Medicine, Nature, Perception, or Sleight of Hand</p>'
+    +'<p><b>Weapons:</b> Simple</p>'
+    +'<p><b>Tools:</b> Thieves\' Tools, Tinker\'s Tools, one Artisan\'s Tools</p>'
+    +'<p><b>Armor:</b> Light, Medium, Shields</p>'
+    +'<p><b>Equipment:</b> (A) Studded Leather, Dagger, Thieves\' Tools, Tinker\'s Tools, Dungeoneer\'s Pack, 16 GP; or (B) 150 GP</p>'
+    +'<div class="tt-sec">Multiclassing</div>'
+    +'<p><b>Requirement:</b> Int 13+</p>'
+    +'<p><b>Gains:</b> 1 skill (same list), Tinker\'s Tools, Light &amp; Medium armor, Shields</p>';
+}
+
+function rLRT(){
+  var lv=S.level,lines=['<b>Long Rest resets:</b><ul>'];
+  lines.push('<li>All item charges restored to max</li>');
+  lines.push('<li>Tinker\'s Magic uses &rarr; '+iMx()+'</li>');
+  if(lv>=6)lines.push('<li>Magic Item Tinker: Drain &amp; Transmute cooldowns cleared</li>');
+  if(lv>=7)lines.push('<li>Flash of Genius uses &rarr; '+iMx()+'</li>');
+  if(lv>=11)lines.push('<li>Spell-Storing Item uses &rarr; '+sMax()+'</li>');
+  lines.push('</ul>');
+  RT('lrt',lines.join(''));
+  RT('tc2','<b>Charge Magic Item</b><p>Bonus Action. Expend a level 1+ spell slot to recharge this item. Charges regained = spell slot level.</p>');
+  RT('td2','<b>Drain Magic Item</b><p>Bonus Action. Item vanishes; gain a spell slot (lv 1 if Common, lv 2 if Uncommon/Rare). 1/Long Rest. Slot vanishes at next Long Rest.</p>');
+  RT('tt3','<b>Transmute Magic Item</b><p>Magic action. Transform this item into a different item based on any other plan you know. 1/Long Rest.</p>');
+}
+
+function rSRT(){
+  var lv=S.level,btn=document.getElementById('shortRestBtn');if(!btn)return;
+  if(lv>=14){
+    btn.style.display='';
+    var txt='<b>Short Rest</b><p>Recover 1 Flash of Genius use (Refreshed Genius, Lv 14).</p>';
+    if(lv>=20)txt+='<p>At Lv 20, if attuned to any magic item, recover ALL uses instead (Soul of Artifice).</p>';
+    RT('srt',txt);
+  } else {btn.style.display='none';}
+}
+
+var TM_ITEMS=[
+  ['Ball Bearings','ball%20bearings','As a Utilize action, you can spill Ball Bearings from their pouch. They spread to cover a level, 10-foot-square area within 10 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 10 Dexterity saving throw or have the Prone condition. It takes 10 minutes to recover the Ball Bearings.','2 lb · 1 gp'],
+  ['Basket','basket','A Basket holds up to 40 pounds within 2 cubic feet.','2 lb · 4 sp'],
+  ['Bedroll','bedroll','A Bedroll sleeps one Small or Medium creature. While in a Bedroll, you automatically succeed on saving throws against extreme cold (see the Dungeon Master\'s Guide).','7 lb · 1 gp'],
+  ['Bell','bell','When rung as a Utilize action, a Bell produces a sound that can be heard up to 60 feet away.','— · 1 gp'],
+  ['Blanket','blanket','While wrapped in a blanket, you have Advantage on saving throws against extreme cold (see the Dungeon Master\'s Guide).','3 lb · 5 sp'],
+  ['Block and Tackle','block%20and%20tackle','A Block and Tackle allows you to hoist up to four times the weight you can normally lift.','5 lb · 1 gp'],
+  ['Bottle, Glass','glass%20bottle','A Glass Bottle holds up to 1½ pints.','2 lb · 2 gp'],
+  ['Bucket','bucket','A Bucket holds up to half a cubic foot of contents.','2 lb · 5 cp'],
+  ['Caltrops','caltrops','As a Utilize action, you can spread Caltrops from their bag to cover a 5-foot-square area within 5 feet of yourself. A creature that enters this area for the first time on a turn must succeed on a DC 15 Dexterity saving throw or take 1 Piercing damage and have its Speed reduced to 0 until the start of its next turn. It takes 10 minutes to recover the Caltrops.','2 lb · 1 gp'],
+  ['Candle','candle','For 1 hour, a lit Candle sheds Bright Light in a 5-foot radius and Dim Light for an additional 5 feet.','— · 1 cp'],
+  ['Crowbar','crowbar','Using a Crowbar gives you Advantage on Strength checks where the Crowbar\'s leverage can be applied.','5 lb · 2 gp'],
+  ['Flask','flask','A Flask holds up to 1 pint.','1 lb · 2 cp'],
+  ['Grappling Hook','grappling%20hook','As a Utilize action, you can throw the Grappling Hook at a railing, a ledge, or another catch within 50 feet of yourself, and the hook catches on if you succeed on a DC 13 Dexterity (Acrobatics) check. If you tied a Rope to the hook, you can then climb it.','4 lb · 2 gp'],
+  ['Hunting Trap','hunting%20trap','As a Utilize action, you can set a Hunting Trap, which is a sawtooth steel ring that snaps shut when a creature steps on a pressure plate in the center. The trap is affixed by a heavy chain to an immobile object, such as a tree or a spike driven into the ground. A creature that steps on the plate must succeed on a DC 13 Dexterity saving throw or take 1d4 Piercing damage and have its Speed reduced to 0 until the start of its next turn. Thereafter, until the creature breaks free of the trap, its movement is limited by the length of the chain (typically 3 feet). A creature can use its action to make a DC 13 Strength (Athletics) check, freeing itself or another creature within its reach on a success. Each failed check deals 1 Piercing damage to the trapped creature.','25 lb · 5 gp'],
+  ['Jug','jug','A Jug holds up to 1 gallon.','4 lb · 2 cp'],
+  ['Lamp','lamp','A Lamp burns Oil as fuel to cast Bright Light in a 15-foot radius and Dim Light for an additional 30 feet.','1 lb · 5 sp'],
+  ['Manacles','manacles','As a Utilize action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the Grappled, Incapacitated, or Restrained condition if you succeed on a DC 13 Dexterity (Sleight of Hand) check. While bound, a creature has Disadvantage on attack rolls, and the creature is Restrained if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful DC 20 Dexterity (Sleight of Hand) check as an action. Bursting them requires a successful DC 25 Strength (Athletics) check as an action. Each set of Manacles comes with a key. Without the key, a creature can use Thieves\' Tools to pick the Manacles\' lock with a successful DC 15 Dexterity (Sleight of Hand) check.','6 lb · 2 gp'],
+  ['Net','net','When you take the Attack action, you can replace one of your attacks with throwing a Net. Target a creature you can see within 15 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or have the Restrained condition until it escapes. The target succeeds automatically if it is Huge or larger. To escape, the target or a creature within 5 feet of it must take an action to make a DC 10 Strength (Athletics) check, freeing the Restrained creature on a success. Destroying the Net (AC 10; 5 HP; Immunity to Bludgeoning, Poison, and Psychic damage) also frees the target, ending the effect.','3 lb · 1 gp'],
+  ['Oil','oil','You can douse a creature, object, or space with Oil or use it as fuel, as detailed below. Dousing a Creature or an Object. When you take the Attack action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw (DC 8 plus your Dexterity modifier and Proficiency Bonus) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil. Dousing a Space. You can take the Utilize action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn. Fuel. Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn\'t need to be consecutive; you can extinguish the burning Oil (as a Utilize action) and rekindle it again until it has burned for a total of 6 hours.','1 lb · 1 sp'],
+  ['Paper','paper','One sheet of Paper can hold about 250 handwritten words.','— · 2 sp'],
+  ['Parchment','parchment','One sheet of Parchment can hold about 250 handwritten words.','— · 1 sp'],
+  ['Pole','pole','A Pole is 10 feet long. You can use it to touch something up to 10 feet away. If you must make a Strength (Athletics) check as part of a High or Long Jump, you can use the Pole to vault, giving yourself Advantage on the check.','7 lb · 5 cp'],
+  ['Pouch','pouch','A Pouch holds up to 6 pounds within one-fifth of a cubic foot.','1 lb · 5 sp'],
+  ['Rope','rope','As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10 Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20 Strength (Athletics) check. You can bind an unwilling creature with the Rope only if the creature has the Grappled, Incapacitated, or Restrained condition. If the creature\'s legs are bound, the creature has the Restrained condition until it escapes. Escaping the Rope requires the creature to make a successful DC 15 Dexterity (Acrobatics) check as an action.','5 lb · 1 gp'],
+  ['Sack','sack','A Sack holds up to 30 pounds within 1 cubic foot.','½ lb · 1 cp'],
+  ['Shovel','shovel','Working for 1 hour, you can use a Shovel to dig a hole that is 5 feet on each side in soil or similar material.','5 lb · 2 gp'],
+  ['Spikes, Iron','iron%20spikes','Iron Spikes come in bundles of ten. As a Utilize action, you can use a blunt object, such as a Light Hammer, to hammer a spike into wood, earth, or a similar material. You can do so to jam a door shut or to then tie a Rope or Chain to the Spike.','5 lb · 1 gp'],
+  ['String','string','String is 10 feet long. You can tie a knot in it as a Utilize action.','— · 1 sp'],
+  ['Tinderbox','tinderbox','A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.','1 lb · 5 sp'],
+  ['Torch','torch','A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. When you take the Attack action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage.','1 lb · 1 cp'],
+  ['Vial','vial','A Vial holds up to 4 ounces.','— · 1 gp']
+];
+var TM_MAP=(function(){var m={};for(var i=0;i<TM_ITEMS.length;i++)m[TM_ITEMS[i][0]]=TM_ITEMS[i][2];return m;})();
+var TM_LINKS=(function(){var s='';for(var t=0;t<TM_ITEMS.length;t++)s+='<li><a href="https://5e.tools/items.html#'+TM_ITEMS[t][1]+'_xphb" target="_blank">'+TM_ITEMS[t][0]+'</a></li>';return s;})();
+
+function rTr(){
+  var lv=S.level,im=iMx();
+  RT('tm','<b>Lv 1: Tinker\'s Magic</b><p>You also know <a href="https://5e.tools/spells.html#mending_xphb" target="_blank">Mending</a>.</p><p>As a Magic action while holding Tinker\'s Tools, create one item in an unoccupied space within 5 feet. Items last until your next Long Rest.</p><p>Uses: '+im+' (= Int mod, min 1). Resets on Long Rest.</p><ul style="columns:2;column-gap:12px">'+TM_LINKS+'</ul>');
+  var fn=lv>=20?'Short Rest: all uses (if attuned)':lv>=14?'Short Rest: +1 use':'resets Long Rest';
+  RT('fg','<b>Lv 7: Flash of Genius</b><p>When you or a creature you can see within 30 feet fails an ability check or saving throw, take a Reaction to add your Int modifier (min +1) to the roll, potentially causing it to succeed.</p><p>Uses: '+im+' (= Int mod, min 1).'+(lv>=14?' <b>Lv 14:</b> Short Rest recovers 1 use.':'')+(lv>=20?' <b>Lv 20:</b> Short Rest recovers ALL uses if attuned to any item.':'')+'</p>');
+  RT('tm','<b>Tinker\'s Magic</b><p>Uses: '+iMx()+' per Long Rest (= Int mod, min 1). Click to create an item.</p>');
+  RT('si','<b>Lv 11: Spell-Storing Item</b><p>After a Long Rest, touch a Simple/Martial weapon or Spellcasting Focus and store a level 1-3 Artificer spell (action cast time, no consumed material component; need not be prepared). Any creature holding it can use a Magic action to produce the effect using your spellcasting modifier. Concentration required if the spell requires it. Once per turn. Lasts '+sMax()+' uses (2x Int mod, min 2), or until you store a new spell. Click &#8635; when storing a new spell.</p>');
+  var html='';
+  html+='<div class="tr"><div class="trl" style="cursor:pointer" onclick="oTMI()" onmouseenter="ST(this,\'tm\')" onmouseleave="SH()">Tinker\'s Magic<small>Lv 1 &middot; resets Long Rest &middot; click to create</small></div><div class="tpw">';
+  for(var i=0;i<im;i++)html+='<div class="tp '+(i<S.tinkerUses?'tg':'')+'" onclick="uTM('+i+')"></div>';
+  html+='</div></div>';
+  if(lv>=7){
+    html+='<div class="tr"><div class="trl" onmouseenter="ST(this,\'fg\')" onmouseleave="SH()">Flash of Genius<small>Lv 7 &middot; '+fn+'</small></div><div class="tpw">';
+    for(var i=0;i<im;i++)html+='<div class="tp '+(i<S.fogUses?'tb2':'')+'" onclick="uFG('+i+')"></div>';
+    html+='</div></div>';
+  }
+  if(lv>=11){
+    var sm=sMax();
+    html+='<div class="tr"><div class="trl" onmouseenter="ST(this,\'si\')" onmouseleave="SH()">Spell-Storing Item<small>Lv 11 &middot; 2&times;Int mod uses</small></div><div style="display:flex;align-items:center;gap:5px"><div class="tpw">';
+    for(var i=0;i<sm;i++)html+='<div class="tp '+(i<S.ssiUses?'tp2':'')+'" onclick="uSSI('+i+')"></div>';
+    html+='</div><button class="srst" onclick="rSSI()" title="New spell stored">&#8635;</button></div></div>';
+  }
+  document.getElementById('trackerBlock').innerHTML=html;
+}
+
+function rAc(){
+  var im=iMax();
+  document.getElementById('activeCount').textContent='('+S.active.length+'/'+im+')';
+  var html='';
+  for(var i=0;i<S.active.length;i++){
+    var item=S.active[i],def=gd(item.planId);if(!def)continue;
+    var hasC=def.charges>0;
+    var dispName=def.multi&&item.note?item.note:(def.name+(item.note&&!def.multi?' ('+item.note+')':''));
+    var tipId='ati'+item.uid;
+    if(def.multi&&item.customDesc)RT(tipId,'<b>'+esc(dispName)+'</b><p>'+esc(item.customDesc)+'</p>');
+    html+='<div class="ic'+(hasC?' ch':'')+(item.attuned?' at':'')+'">';
+    html+='<div class="ict"><div>';
+    var nameHtml=def.multi&&item.customDesc?'<div class="icn" onmouseenter="ST(this,\''+tipId+'\')" onmouseleave="SH()">'+esc(dispName)+'</div>':'<div class="icn" onclick="sDesc(\''+def.id+'\')">'+esc(dispName)+'</div>';
+    html+=nameHtml;
+    var dupCount=0;for(var di=0;di<S.active.length;di++)if(S.active[di].planId===def.id)dupCount++;
+    html+='<div class="ibs"><span class="rt '+rC(def.rarity)+'">'+rL(def.rarity)+'</span>';
+    if(!def.multi&&dupCount>1)html+='<span class="rt" style="background:#3a1a1a;color:#f06060;border:1px solid #6a2020" title="Each plan can only produce one item. This is a duplicate.">⚠ Duplicate</span>';
+    if(def.att)html+='<span class="bdg g">'+(item.attuned?'Attuned':'Needs Attunement')+'</span>';
+    if(def.isContainer)html+='<span class="bdg b">Container</span>';
+    html+='</div></div><div style="display:flex;gap:4px"><button class="edit-ico" onclick="oEdit(\''+item.uid+'\')" title="Edit name/note">&#9998;</button><button class="irm" onclick="rmAc(\''+item.uid+'\')" title="Destroy">&#10005;</button></div></div>';
+    html+='<div class="ir"><label>Held by:</label><select onchange="setH(\''+item.uid+'\',this.value)">';
+    for(var j=0;j<S.party.length;j++)html+='<option value="'+j+'"'+(item.holder==j?' selected':'')+'>'+esc(S.party[j]||'Member '+(j+1))+'</option>';
+    html+='</select></div>';
+    if(hasC){
+      html+='<div class="ir"><label>Charges:</label><div class="pw">';
+      for(var c=0;c<def.charges;c++){
+        var tipTxt=(c+1)+'/'+def.charges+' — left-click to spend, right-click to recover';
+        html+='<div class="pp'+(c<item.charges?' on':'')+'" onclick="spendCh(\''+item.uid+'\','+c+')" oncontextmenu="recoverCh(\''+item.uid+'\','+c+');return false;" title="'+tipTxt+'"></div>';
+      }
+      html+='</div><span style="font-size:11px;color:var(--tx3)">'+item.charges+'/'+def.charges+'</span></div>';
+    }
+    if(def.att)html+='<div class="ar"><label><input type="checkbox"'+(item.attuned?' checked':'')+' onchange="tAt(\''+item.uid+'\')" style="accent-color:var(--gold);width:12px;height:12px"> Attuned</label></div>';
+    if(hasTk()){
+      html+='<div class="tkr">';
+      if(hasC)html+='<button class="tb tc" onmouseenter="ST(this,\'tc2\')" onmouseleave="SH()" onclick="tkC(\''+item.uid+'\')">&#9889; Charge</button>';
+      html+='<button class="tb td" onmouseenter="ST(this,\'td2\')" onmouseleave="SH()" onclick="tkD(\''+item.uid+'\')"'+(S.tinker.drain?' disabled':'')+'>&#9672; Drain'+(S.tinker.drain?' <span style="font-size:10px;color:var(--ora)">(used)</span>':'')+'</button>';
+      html+='<button class="tb tt" onmouseenter="ST(this,\'tt3\')" onmouseleave="SH()" onclick="tkT(\''+item.uid+'\')"'+(S.tinker.transmute?' disabled':'')+'>&#8635; Transmute'+(S.tinker.transmute?' <span style="font-size:10px;color:var(--ora)">(used)</span>':'')+'</button>';
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  if(S.active.length<im||im===0)html+='<div class="ac" onclick="oAdd()">+ Create new item</div>';
+  document.getElementById('activeGrid').innerHTML=html;
+}
+
+function rBr(){
+  var q=(document.getElementById('srchBox').value||'').toLowerCase();
+  var bf=S.bfilter,lv=S.level,pk=pMax(),im=iMax();
+  var canL=S.known.length<pk&&lv>=2,canC=S.active.length<im&&im>0;
+  var html='';
+  var tiers=[2,6,10,14];
+  for(var t=0;t<tiers.length;t++){
+    var tier=tiers[t],elig=lv>=tier,shown=[];
+    for(var i=0;i<ITEMS.length;i++){
+      var item=ITEMS[i];if(item.tier!==tier)continue;
+      var isK=false;for(var k=0;k<S.known.length;k++)if(bId(S.known[k])===item.id){isK=true;break;}
+      var isA=false;for(var a=0;a<S.active.length;a++)if(S.active[a].planId===item.id){isA=true;break;}
+      if(bf==='known'&&!isK)continue;
+      if(bf==='avail'&&(isK||!elig))continue;
+      if(bf==='locked'&&elig)continue;
+      if(bf==='att'&&!item.att)continue;
+      if(q&&item.name.toLowerCase().indexOf(q)<0)continue;
+      shown.push({item:item,isK:isK,isA:isA,elig:elig});
+    }
+    if(!shown.length)continue;
+    html+='<tr><td colspan="4" class="th">'+tL(tier)+' Plans'+(elig?'':' <span style="color:var(--tx3);font-weight:400">(level '+tier+' required)</span>')+'</td></tr>';
+    for(var s=0;s<shown.length;s++){
+      var r=shown[s],item=r.item,tags='';
+      if(r.isK)tags+='<span class="kt">Known</span> ';
+      if(r.isA)tags+='<span class="act-t">Active</span> ';
+      if(item.att)tags+='<span class="att-t">Attunement</span>';
+      var lDis=(!canL||(r.isK&&!item.multi))?'disabled':'';
+      var cDis=(!canC||!r.isK)?'disabled':'';
+      html+='<tr><td><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="bn" onclick="sDesc(\''+item.id+'\')">'+esc(item.name)+'</span>'+tags+'</div></td>';
+      html+='<td><span class="rt '+rC(item.rarity)+'">'+rL(item.rarity)+'</span></td>';
+      html+='<td><div class="ba">';
+      if(r.elig){
+        html+='<button class="bl" onclick="lPlan(\''+item.id+'\')" '+lDis+'>'+(r.isK&&!item.multi?'Known':'+ Learn')+'</button>';
+        if(r.isK){
+          if(canC)html+='<button class="bc" onclick="qCr(\''+item.id+'\')">Create</button>';
+          else html+='<button class="bc" onclick="qCr(\''+item.id+'\')" disabled title="Items full — use Transmute on a card to swap">Full</button>';
+        } else {
+          if(canL)html+='<button class="bc" disabled>Create</button>';
+          else html+='<button class="bl" onclick="oSwap(\''+item.id+'\')" title="Plans full — click to replace a known plan with this one">Replace Plan</button>';
+        }
+      } else {
+        html+='<span style="font-size:11px;color:var(--tx3)">Level '+tier+'</span>';
+      }
+      html+='</div></td></tr>';
+    }
+  }
+  if(!html)html='<tr><td colspan="4" class="emp">No plans match.</td></tr>';
+  document.getElementById('brBody').innerHTML=html;
+}
+
+function setLv(v){
+  v=parseInt(v);if(isNaN(v)||v<1)v=1;if(v>20)v=20;
+  S.level=v;
+  var el=document.getElementById('lvN');if(el)el.value=v;
+  while(S.known.length>pMax())S.known.pop();
+  while(S.active.length>iMax())S.active.shift();
+  S.tinkerUses=Math.min(S.tinkerUses,iMx());S.fogUses=Math.min(S.fogUses,iMx());S.ssiUses=Math.min(S.ssiUses,sMax());
+  save();render();
+}
+function setIM(v){if(isNaN(v))return;S.intMod=v;S.tinkerUses=Math.min(S.tinkerUses,iMx());S.fogUses=Math.min(S.fogUses,iMx());S.ssiUses=Math.min(S.ssiUses,sMax());save();render();}
+function setCM(v){if(isNaN(v))return;S.conMod=v;save();rHp();rLRT();rSC();}
+function addPM(){S.party.push('');save();rPt();}
+function rmPM(i){S.party.splice(i,1);S.active.forEach(function(a){if(a.holder===i)a.holder=0;else if(a.holder>i)a.holder--;});save();render();}
+function upPM(i,v){S.party[i]=v;save();rPt();rAc();}
+function setF(f){
+  S.bfilter=f;
+  ['all','known','avail','locked','att'].forEach(function(x){var e=document.getElementById('f-'+x);if(e)e.className=x===f?'fb act':'fb';});
+  var br=document.querySelector('.brs');if(br)br.scrollTop=0;
+  rBr();
+}
+
+function doLR(){
+  var btn=document.getElementById('longRestBtn');
+  if(!_lrPrimed){
+    _lrPrimed=true;btn.classList.add('primed');btn.textContent='Confirm Rest?';
+    setTimeout(function(){_lrPrimed=false;btn.classList.remove('primed');btn.innerHTML='&#9789; Long Rest';},3000);
+    return;
+  }
+  _lrPrimed=false;btn.classList.remove('primed');btn.innerHTML='&#9789; Long Rest';
+  S.active.forEach(function(a){var def=gd(a.planId);if(def&&def.charges)a.charges=def.charges;});
+  S.tinker={drain:false,transmute:false};S.tinkerUses=iMx();S.fogUses=iMx();S.ssiUses=sMax();
+  S.tinkerItems=[];S.elixirs=[];
+  // Reset subclass uses on LR
+  S.rrUses=iMx();S.ccUsed=false;
+  S.gsUses=iMx();S.guardRxnUses=iMx();S.infilFlyUses=iMx();
+  S.ajUses=iMx();
+  S.fcUses=iMx();
+  S.joltUses=iMx();
+  S.cannonActive=false;S.defenderAlive=false;S.companionAlive=false;S.atlasActive=false;
+  save();render();toast('Long Rest complete. All uses reset, charges restored, Tinker\'s Magic items vanished.',3500);
+}
+
+function lPlan(id){
+  var def=gd(id);if(!def)return;
+  if(!def.multi)for(var k=0;k<S.known.length;k++)if(bId(S.known[k])===id){toast('Already known.');return;}
+  if(S.known.length>=pMax()){oSwap(id);return;}
+  if(def.multi){var n=prompt('Name for this specific '+def.name+':','');if(!n)return;S.known.push(id+'::'+n);}
+  else S.known.push(id);
+  save();render();
+}
+function fPlan(idx){
+  var pid=S.known[idx],bid=bId(pid);
+  var rm=S.active.filter(function(a){return a.planId===bid;}).length;
+  S.active=S.active.filter(function(a){return a.planId!==bid;});
+  S.known.splice(idx,1);save();render();
+  toast('Plan forgotten.'+(rm?' '+rm+' item'+(rm>1?'s':'')+' removed.':''));
+}
+function oSwap(newId){
+  var def=gd(newId);if(!def)return;
+  _swapId=newId;document.getElementById('swapName').textContent=def.name;
+  var sel=document.getElementById('swapSel');sel.innerHTML='';
+  S.known.forEach(function(pid,i){
+    var bid=bId(pid),d=gd(bid),cn=cN(pid);
+    var lbl=d?(d.name+(cn?' ('+cn+')':'')):'?';
+    var hasA=S.active.some(function(a){return a.planId===bid;});
+    var o=document.createElement('option');o.value=i;o.textContent=lbl+(hasA?' [has active item]':'');sel.appendChild(o);
+  });
+  document.getElementById('swapModal').classList.remove('h');
+}
+function cSwap(){document.getElementById('swapModal').classList.add('h');_swapId=null;}
+function confSwap(){
+  if(!_swapId)return;var newDef=gd(_swapId);if(!newDef)return;
+  var idx=parseInt(document.getElementById('swapSel').value);
+  var oldBid=bId(S.known[idx]);
+  var rm=S.active.filter(function(a){return a.planId===oldBid;}).length;
+  S.active=S.active.filter(function(a){return a.planId!==oldBid;});
+  var newPid=_swapId;
+  if(newDef.multi){var n=prompt('Name for this specific '+newDef.name+':','');if(!n){cSwap();return;}newPid=_swapId+'::'+n;}
+  S.known[idx]=newPid;cSwap();save();render();
+  toast('Plan replaced.'+(rm?' '+rm+' item'+(rm>1?'s':'')+' removed.':''));
+}
+function qCr(id){for(var k=0;k<S.known.length;k++)if(bId(S.known[k])===id){oAdd(S.known[k]);return;}oAdd(id);}
+function oAdd(pid){
+  if(S.active.length>=iMax()&&iMax()>0){toast('Max active items reached.');return;}
+  var sel=document.getElementById('addPlan');sel.innerHTML='';
+  S.known.forEach(function(p){var d=gd(bId(p)),cn=cN(p),o=document.createElement('option');o.value=p;o.textContent=d?(d.name+(cn?' ('+cn+')':'')):'?';sel.appendChild(o);});
+  if(pid)sel.value=pid;
+  onAPC();
+  var hs=document.getElementById('addHolder');hs.innerHTML='';
+  S.party.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m||'Member '+(i+1);hs.appendChild(o);});
+  document.getElementById('addModal').classList.remove('h');
+}
+function cAdd(){document.getElementById('addModal').classList.add('h');}
+function onAPC(){
+  var pid=document.getElementById('addPlan').value,def=pid?gd(bId(pid)):null;
+  var hasB=def&&def.baseItems,isM=def&&def.multi&&!def.baseItems;
+  var nr=document.getElementById('addNR'),ns=document.getElementById('addNS'),ni=document.getElementById('addNI'),nl=document.getElementById('addNL');
+  var dr=document.getElementById('addDescR');
+  nr.style.display=(hasB||isM)?'block':'none';
+  dr.style.display=isM?'block':'none';
+  if(hasB){nl.textContent='Choose base item';ns.style.display='block';ni.style.display='none';
+    var items=def.baseItems.split(', ');ns.innerHTML='';
+    items.forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;ns.appendChild(o);});
+  } else if(isM){nl.textContent='Item name';ns.style.display='none';ni.style.display='block';ni.placeholder='e.g. Immovable Rod';}
+  else{ns.style.display='none';ni.style.display='none';}
+  document.getElementById('addAR').style.display=(def&&def.att)?'block':'none';
+}
+function confCreate(){
+  var pid=document.getElementById('addPlan').value;if(!pid)return;
+  var def=gd(bId(pid));if(!def)return;
+  var note='',customDesc='';
+  if(def.baseItems)note=document.getElementById('addNS').value||'';
+  else if(def.multi){note=document.getElementById('addNI').value.trim();customDesc=document.getElementById('addDesc').value.trim();}
+  var holder=parseInt(document.getElementById('addHolder').value)||0;
+  var attuned=def.att&&document.getElementById('addAtt').checked;
+  S.active.push({uid:uid(),planId:def.id,instance:pid,note:note,customDesc:customDesc,holder:holder,attuned:attuned,charges:def.charges});
+  document.getElementById('addNI').value='';document.getElementById('addDesc').value='';cAdd();save();render();
+}
+
+function rmAc(u){S.active=S.active.filter(function(a){return a.uid!==u;});save();render();}
+function setH(u,v){S.active.forEach(function(a){if(a.uid===u){a.holder=+v;save();}});}
+function tAt(u){S.active.forEach(function(a){if(a.uid===u){a.attuned=!a.attuned;save();rAc();}});}
+function spendCh(u,ci){
+  S.active.forEach(function(a){if(a.uid===u){var def=gd(a.planId);if(ci<a.charges)a.charges=ci;else if(a.charges>0)a.charges--;if(a.charges<0)a.charges=0;save();rAc();}});
+}
+function recoverCh(u,ci){
+  S.active.forEach(function(a){if(a.uid===u){var def=gd(a.planId);a.charges=Math.min(def.charges,ci+1);save();rAc();}});
+}
+function tkC(u){
+  S.active.forEach(function(a){if(a.uid===u){var def=gd(a.planId);if(!def||!def.charges)return;var s=prompt('Expend which spell slot level (1-5)?','1');var lv=parseInt(s);if(isNaN(lv)||lv<1||lv>5)return;a.charges=Math.min(def.charges,a.charges+lv);save();rAc();}});
+}
+function tkD(u){
+  if(S.tinker.drain){toast('Drain already used this Long Rest.');return;}
+  S.active.forEach(function(a,i){if(a.uid===u){var def=gd(a.planId),slv=def&&def.rarity==='common'?1:2;if(!confirm('Drain this item for a level '+slv+' spell slot? It will vanish.'))return;S.active.splice(i,1);S.tinker.drain=true;toast('Drained. Gained level '+slv+' slot (until Long Rest).');save();render();}});
+}
+function tkT(u){
+  if(S.tinker.transmute){toast('Transmute already used this Long Rest.');return;}
+  var item=S.active.filter(function(a){return a.uid===u;})[0];if(!item)return;
+  _tmUid=u;
+  var opts=S.known.filter(function(p){return p!==item.instance;});
+  if(!opts.length){toast('No other known plans available.');return;}
+  var sel=document.getElementById('tmSel');sel.innerHTML='';
+  opts.forEach(function(p){var d=gd(bId(p)),cn=cN(p),o=document.createElement('option');o.value=p;o.textContent=d?(d.name+(cn?' ('+cn+')':'')):'?';sel.appendChild(o);});
+  document.getElementById('tmModal').classList.remove('h');
+}
+function cTM(){document.getElementById('tmModal').classList.add('h');_tmUid=null;}
+function confTM(){
+  if(!_tmUid)return;
+  var newPid=document.getElementById('tmSel').value,newDef=gd(bId(newPid));if(!newDef)return;
+  S.active.forEach(function(a){if(a.uid===_tmUid){a.planId=newDef.id;a.instance=newPid;a.charges=newDef.charges;a.note='';if(!newDef.att)a.attuned=false;S.tinker.transmute=true;}});
+  cTM();save();render();
+}
+
+function rTMG(){
+  var tm=iMx(),used=S.tinkerUses<tm?tm-S.tinkerUses:0;
+  var count=S.tinkerItems.length;
+  var tmCntEl=document.getElementById('tmCount');if(tmCntEl)tmCntEl.textContent='('+count+' created, '+S.tinkerUses+'/'+tm+' uses left)';
+  var html='';
+  S.tinkerItems.forEach(function(ti){
+    var tipId='tmi'+ti.uid;
+    var tmDef=TM_MAP[ti.name];RT(tipId,'<b>'+esc(ti.label||ti.name)+'</b>'+(tmDef?'<p>'+esc(tmDef)+'</p>':'<p>'+ti.name+' &mdash; mundane item created by Tinker\'s Magic.</p>')+'<p style="font-size:10px;color:var(--tx3)">Lasts until your next Long Rest.</p>');
+    html+='<div class="cc"><button class="ccrm" onclick="rmTMI(\''+ti.uid+'\')">&#10005;</button>';
+    html+='<div style="display:flex;align-items:center;gap:3px">';
+    html+='<div class="ccn" onmouseenter="ST(this,\''+tipId+'\')" onmouseleave="SH()">'+esc(ti.label||ti.name)+'</div>';
+    html+='<button class="edit-ico" onclick="oEditTMI(\''+ti.uid+'\')" title="Rename">&#9998;</button></div>';
+    var tiDef=TM_ITEMS.find(function(x){return x[0]===(ti.label&&ti.label!==ti.name?ti.name:ti.name);});
+    var tiMeta=tiDef&&tiDef[3]?tiDef[3]:'';
+    html+='<div class="ccb">'+(tiMeta?'<span style="font-size:10px;color:var(--tx3)">'+esc(tiMeta)+'</span>':'')+'</div></div>';
+  });
+  if(S.tinkerUses>0)html+='<div class="cadd" onclick="oTMI()">+ Create ('+S.tinkerUses+' use'+(S.tinkerUses!==1?'s':'')+' left)</div>';
+  document.getElementById('tmGrid').innerHTML=html;
+}
+function oTMI(){
+  if(S.tinkerUses<=0){toast('No Tinker\'s Magic uses remaining.');return;}
+  var sel=document.getElementById('tmiSel');sel.innerHTML='';
+  TM_ITEMS.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[0];sel.appendChild(o);});
+  document.getElementById('tmItemModal').classList.remove('h');
+  onTMISel();
+}
+function cTMI(){document.getElementById('tmItemModal').classList.add('h');}
+function onTMISel(){
+  var name=document.getElementById('tmiSel').value,d=TM_MAP[name];
+  var el=document.getElementById('tmiDesc');
+  if(d){el.textContent=d;el.style.display='block';}else{el.style.display='none';}
+}
+function confTMI(){
+  var name=document.getElementById('tmiSel').value;
+  S.tinkerItems.push({uid:uid(),name:name,label:''});
+  S.tinkerUses=Math.max(0,S.tinkerUses-1);
+  cTMI();save();rTMG();rTr();rSt();
+}
+var _editTMIUid=null;
+function oEditTMI(u){
+  _editTMIUid=u;
+  var ti=S.tinkerItems.find(function(x){return x.uid===u;});
+  if(!ti)return;
+  document.getElementById('editNote').value=ti.label||ti.name;
+  document.getElementById('editDescR').style.display='none';
+  document.getElementById('editModal').classList.remove('h');
+  document.getElementById('editModal').querySelector('h2').textContent='Rename Item';
+}
+function rmTMI(u){S.tinkerItems=S.tinkerItems.filter(function(x){return x.uid!==u;});save();rTMG();rSt();}
+
+function uTM(i){var m=iMx();S.tinkerUses=i<S.tinkerUses?i:Math.min(i+1,m);save();rTr();}
+function uFG(i){var m=iMx();S.fogUses=i<S.fogUses?i:Math.min(i+1,m);save();rTr();}
+function uSSI(i){var m=sMax();S.ssiUses=i<S.ssiUses?i:Math.min(i+1,m);save();rTr();}
+function rSSI(){S.ssiUses=sMax();save();rTr();}
+
+function doSR(){
+  if(S.level>=20){var ha=S.active.some(function(a){return a.attuned;});if(ha){S.fogUses=iMx();toast('Short Rest: all Flash of Genius uses recovered (Soul of Artifice).',3000);}else{S.fogUses=Math.min(iMx(),S.fogUses+1);toast('Short Rest: +1 Flash of Genius use (no attunement for full recovery).',3000);}}
+  else if(S.level>=14){S.fogUses=Math.min(iMx(),S.fogUses+1);toast('Short Rest: +1 Flash of Genius use.',2500);}
+  save();rTr();
+}
+function sDesc(id){
+  var def=gd(id);if(!def)return;
+  document.getElementById('descTitle').textContent=def.name;
+  document.getElementById('descMeta').textContent=def.source+' \u00b7 '+rL(def.rarity)+(def.att?' \u00b7 Requires Attunement':'');
+  var body=def.desc||'';
+  if(def.baseItems){body+='<div class="btog" onclick="this.nextElementSibling.classList.toggle(\'open\')">&#9654; Applies to the following base items</div><div class="bcon">'+esc(def.baseItems)+'</div>';}
+  document.getElementById('descBody').innerHTML=body;
+  document.getElementById('descModal').classList.remove('h');
+}
+function cDesc(){document.getElementById('descModal').classList.add('h');}
+
+var _editUid2=null;
+function oEdit(u){
+  var item=S.active.filter(function(a){return a.uid===u;})[0];if(!item)return;
+  var def=gd(item.planId);if(!def)return;
+  _editUid2=u;
+  document.getElementById('editNote').value=item.note||'';
+  var dr=document.getElementById('editDescR');
+  dr.style.display=def.multi?'block':'none';
+  if(def.multi)document.getElementById('editDesc').value=item.customDesc||'';
+  document.getElementById('editModal').classList.remove('h');
+}
+function cEdit(){document.getElementById('editModal').classList.add('h');_editUid2=null;_editTMIUid=null;document.getElementById('editModal').querySelector('h2').textContent='Edit Item';}
+function confEdit(){
+  if(_editTMIUid){
+    var note=document.getElementById('editNote').value.trim();
+    var ti=S.tinkerItems.find(function(x){return x.uid===_editTMIUid;});
+    if(ti){ti.label=note;save();rTMG();}
+    _editTMIUid=null;
+    cEdit();
+    document.getElementById('editModal').querySelector('h2').textContent='Edit Item';
+    return;
+  }
+  if(!_editUid2)return;
+  S.active.forEach(function(a){
+    if(a.uid===_editUid2){
+      a.note=document.getElementById('editNote').value.trim();
+      var def=gd(a.planId);
+      if(def&&def.multi)a.customDesc=document.getElementById('editDesc').value.trim();
+    }
+  });
+  cEdit();save();rAc();rKn();
+}
+
+function initSCUses(){
+  var im=iMx();
+  if(S.rrUses===0)S.rrUses=im;
+  if(S.gsUses===0)S.gsUses=im;
+  if(S.guardRxnUses===0)S.guardRxnUses=im;
+  if(S.infilFlyUses===0)S.infilFlyUses=im;
+  if(S.ajUses===0)S.ajUses=im;
+  if(S.fcUses===0)S.fcUses=im;
+  if(S.joltUses===0)S.joltUses=im;
+  S.rrUses=Math.min(S.rrUses,im);S.gsUses=Math.min(S.gsUses,im);
+  S.guardRxnUses=Math.min(S.guardRxnUses,im);S.infilFlyUses=Math.min(S.infilFlyUses,im);
+  S.ajUses=Math.min(S.ajUses,im);S.fcUses=Math.min(S.fcUses,im);S.joltUses=Math.min(S.joltUses,im);
+}
+function setSC(sc){S.subclass=sc;initSCUses();save();rSC();rSpell();rSCTr();rElixirs();}
+function compStats(){
+  var lv=S.level,im=S.intMod,pb=PROF_BONUS[lv-1];
+  var ac=10+im;
+  var hp=4+(4*lv);
+  var sdc=8+pb+im;
+  var satk=pb+im;
+  return {ac:ac,hp:hp,sdc:sdc,satk:satk,im:im,lv:lv,pb:pb};
+}
+function statTip(label,formula,result){
+  var id='cst'+label.replace(/\s/g,'');
+  RT(id,'<b>'+label+':</b> '+formula+'<br>= '+result);
+  return '<span onmouseenter="ST(this,\''+id+'\')" onmouseleave="SH()" style="border-bottom:1px dashed var(--blue2);cursor:default;color:var(--blue2)">'+result+'</span>';
+}
+function rSC(){
+  var el=document.getElementById('scFeat');if(!el)return;
+  var sc=SC_DATA[S.subclass];
+  if(!sc){el.innerHTML='<p style="font-size:11px;color:var(--tx3)">Select a subclass above to see its features here.</p>';return;}
+  var lv=S.level,html='',lvls=[3,5,9,15];
+  // Register tooltips and build badges per level
+  for(var i=0;i<lvls.length;i++){
+    var flv=lvls[i];
+    var feats=sc.features[flv];if(!feats||!feats.length)continue;
+    var locked=lv<flv;
+    html+='<div style="margin-bottom:6px"><div style="font-size:10px;color:var(--tx3);margin-bottom:3px">Lv '+flv+(locked?' <span style="color:#555">(locked)</span>':'')+'</div>';
+    for(var j=0;j<feats.length;j++){
+      var feat=feats[j],fname=feat.n,ftext=feat.t;
+      // Handle stat block placeholders
+      if(ftext.indexOf('{{COMPANION_STATS}}')>-1){
+        var cs=compStats();
+        var statsHtml='<div style="background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:8px;margin:6px 0;font-size:11px">'
+          +'<div style="font-weight:600;color:var(--tx2);margin-bottom:4px">Reanimated Companion — Your Current Stats</div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;color:var(--tx3)">'
+          +'<span>AC: '+statTip('Armor Class','10 + Int Mod ('+cs.im+')',cs.ac)+'</span>'
+          +'<span>Speed: 30 ft</span>'
+          +'<span>HP: '+statTip('Hit Points','4 + (4 \u00d7 Artificer Level '+cs.lv+')',cs.hp)+'</span>'
+          +'<span>Size: Small</span>'
+          +'<span>Spell Save DC: '+statTip('Spell Save DC','8 + Prof Bonus ('+cs.pb+') + Int Mod ('+cs.im+')',cs.sdc)+'</span>'
+          +'<span>Spell Atk: +'+statTip('Spell Attack Modifier','Prof Bonus ('+cs.pb+') + Int Mod ('+cs.im+')',cs.satk)+'</span>'
+          +'<span>STR 14 (+2) DEX 10 (+0)</span><span>CON 16 (+3) INT 4 (\u22123)</span>'
+          +'<span>WIS 10 (+0) CHA 6 (\u22122)</span><span></span>'
+          +'</div>'
+          +'<div style="margin-top:4px;color:var(--tx3)"><b style="color:var(--tx2)">Damage Immunities:</b> Necrotic, Poison</div>'
+          +'<div style="color:var(--tx3)"><b style="color:var(--tx2)">Condition Immunities:</b> Lightning; Charmed, Exhaustion, Poisoned</div>'
+          +'<div style="color:var(--tx3)"><b style="color:var(--tx2)">Senses:</b> Blindsight 60 ft; Passive Perception 10</div>'
+          +'</div>';
+        ftext=ftext.replace('{{COMPANION_STATS}}',statsHtml);
+      }
+      if(ftext.indexOf('{{STEEL_DEFENDER_STATS}}')>-1){
+        var cs=compStats();var sdHp=2+cs.im+(5*cs.lv);
+        var statsHtml='<div style="background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:8px;margin:6px 0;font-size:11px">'
+          +'<div style="font-weight:600;color:var(--tx2);margin-bottom:4px">Steel Defender — Your Current Stats</div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;color:var(--tx3)">'
+          +'<span>AC: 15 (natural armor)</span><span>Speed: 40 ft</span>'
+          +'<span>HP: '+statTip('Hit Points','2 + Int Mod ('+cs.im+') + 5 \u00d7 Level ('+cs.lv+')',sdHp)+'</span>'
+          +'<span>Size: Medium</span>'
+          +'<span>Spell Save DC: '+statTip('Spell Save DC','8 + Prof ('+cs.pb+') + Int Mod ('+cs.im+')',cs.sdc)+'</span>'
+          +'<span>Spell Atk: +'+statTip('Spell Attack','Prof ('+cs.pb+') + Int Mod ('+cs.im+')',cs.satk)+'</span>'
+          +'<span>STR 14 (+2) DEX 12 (+1)</span><span>CON 14 (+2) INT 4 (\u22123)</span>'
+          +'<span>WIS 10 (+0) CHA 6 (\u22122)</span><span></span>'
+          +'</div>'
+          +'<div style="margin-top:4px;color:var(--tx3)"><b style="color:var(--tx2)">Immunities:</b> Poison and Psychic damage; Charmed, Exhaustion, Poisoned, Frightened, Paralyzed conditions</div>'
+          +'<div style="color:var(--tx3)"><b style="color:var(--tx2)">Senses:</b> Darkvision 60 ft; Passive Perception 10 + Prof Bonus ('+cs.pb+')</div>'
+          +'</div>';
+        ftext=ftext.replace('{{STEEL_DEFENDER_STATS}}',statsHtml);
+      }
+      if(ftext.indexOf('{{ELDRITCH_CANNON_STATS}}')>-1){
+        var cs=compStats();var cannonHp=5*cs.lv;
+        var statsHtml='<div style="background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:8px;margin:6px 0;font-size:11px">'
+          +'<div style="font-weight:600;color:var(--tx2);margin-bottom:4px">Eldritch Cannon — Your Current Stats</div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;color:var(--tx3)">'
+          +'<span>AC: 18 (natural armor)</span><span>Speed: 15 ft</span>'
+          +'<span>HP: '+statTip('Hit Points','5 \u00d7 Artificer Level ('+cs.lv+')',cannonHp)+'</span>'
+          +'<span>Size: Small or Tiny</span>'
+          +'<span>Spell Save DC: '+statTip('Spell Save DC','8 + Prof ('+cs.pb+') + Int Mod ('+cs.im+')',cs.sdc)+'</span>'
+          +'<span>Spell Atk: +'+statTip('Spell Attack','Prof ('+cs.pb+') + Int Mod ('+cs.im+')',cs.satk)+'</span>'
+          +'</div>'
+          +'<div style="margin-top:4px;color:var(--tx3)"><b style="color:var(--tx2)">Immunities:</b> Poison and Psychic damage; all conditions</div>'
+          +'</div>';
+        ftext=ftext.replace('{{ELDRITCH_CANNON_STATS}}',statsHtml);
+      }
+      var tipId='scf_'+flv+'_'+j;
+      RT(tipId,'<b>'+esc(fname)+'</b>'+ftext);
+      var bdgClass=locked?'bdg':'bdg g';
+      var bdgStyle=locked?'opacity:.35;cursor:default':'cursor:pointer';
+      html+='<div style="margin-bottom:3px"><span class="'+bdgClass+'" style="'+bdgStyle+'"'
+        +(locked?'':' onmouseenter="ST(this,\''+tipId+'\')" onmouseleave="SH()"')
+        +'>'+esc(fname)+'</span></div>';
+    }
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function exportS(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='artificer-workbench-save.json';a.click();URL.revokeObjectURL(a.href);
+  toast('State exported.',2000);
+}
+function importS(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var p=JSON.parse(e.target.result);
+      for(var k in p)S[k]=p[k];
+      if(!S.tinkerItems)S.tinkerItems=[];
+      save();render();
+      document.getElementById('scSel').value=S.subclass||'';
+      rSC();
+      toast('State imported successfully.',2500);
+    }catch(ex){toast('Import failed: invalid JSON.',3000);}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function initDv(){
+  var dv=document.getElementById('dv'),g=document.getElementById('mg'),drag=false,sx=0,sw=0;
+  if(S.sbWidth)g.style.gridTemplateColumns=S.sbWidth+'px 4px 1fr';
+  dv.addEventListener('mousedown',function(e){drag=true;sx=e.clientX;sw=document.getElementById('sidebar').offsetWidth;dv.classList.add('drag');document.body.style.cursor='col-resize';document.body.style.userSelect='none';e.preventDefault();});
+  document.addEventListener('mousemove',function(e){if(!drag)return;var w=Math.max(180,Math.min(500,sw+e.clientX-sx));g.style.gridTemplateColumns=w+'px 4px 1fr';});
+  document.addEventListener('mouseup',function(){if(!drag)return;drag=false;dv.classList.remove('drag');document.body.style.cursor='';document.body.style.userSelect='';S.sbWidth=document.getElementById('sidebar').offsetWidth;save();});
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    ['descModal','addModal','swapModal','tmModal','tmItemModal','editModal'].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.classList.add('h');
+    });
+    if(_lrPrimed){_lrPrimed=false;var btn=document.getElementById('longRestBtn');if(btn){btn.classList.remove('primed');btn.innerHTML='&#9789; Long Rest';}}
+  }
+});
+document.getElementById('lvN').value=S.level;
+document.getElementById('iMod').value=S.intMod;
+document.getElementById('cMod').value=S.conMod;
+document.getElementById('scSel').value=S.subclass||'';
+var _cnEl=document.getElementById('charName');if(_cnEl)_cnEl.value=S.charName||'My Artificer';
+RT('ti-im','<b>Intelligence Modifier</b><p>Drives feature use counts:</p><ul><li><b>Tinker\'s Magic:</b> Int mod uses (min 1)</li><li><b>Flash of Genius:</b> Int mod uses (min 1)</li><li><b>Spell-Storing Item:</b> 2 &times; Int mod uses (min 2)</li></ul>');
+RT('ti-cm','<b>Constitution Modifier</b><p>Used to calculate HP. See Core Traits for HP totals.</p>');
+RT('ti-lv','<b>Artificer Level (1-20)</b><p>Sets your plan slots, active item limit, attunement cap, spell slots, and feature unlocks. Change this as you level up.</p>');
+(function(){[['iStat','ti-im'],['cStat','ti-cm'],['lvStat','ti-lv']].forEach(function(p){var e=document.getElementById(p[0]);if(e){e.addEventListener('mouseenter',function(){ST(this,p[1]);});e.addEventListener('mouseleave',SH);}});})();
+document.getElementById('tt').addEventListener('mouseenter',function(){if(_tth){clearTimeout(_tth);_tth=null;}});
+render();
+initDv();
+</script>
+</body>
+</html>
